@@ -21,6 +21,7 @@ from typing import IO, Any
 
 import yaml
 
+from local.markdown_export import authors_to_markdown
 from local.paths import REPO_ROOT
 from local.value_checks import ValueCheckCollector
 
@@ -85,13 +86,60 @@ def get_source_file_str(source_file: Path) -> str:
     return f"% Source file: {source_file.relative_to(REPO_ROOT)}"
 
 
+def get_affiliation_numbers(metadata: dict[str, Any]) -> dict[str, int]:
+    """
+    Get the number of each affiliation
+
+    Affiliations are numbered in the order they first appear in the author list
+    (not the order they are defined in the metadata).
+
+    Parameters
+    ----------
+    metadata
+        Manuscript metadata
+
+    Returns
+    -------
+    :
+        Map from affiliation key to its number (starting from 1),
+        in the order of the numbers
+
+    Raises
+    ------
+    KeyError
+        An author has an affiliation which isn't defined in the metadata
+
+    AssertionError
+        An affiliation is defined in the metadata but no author has it
+    """
+    numbers: dict[str, int] = {}
+    for author in metadata["authors"]:
+        for key in author["affiliations"]:
+            if key not in metadata["affiliations"]:
+                msg = (
+                    f"Affiliation {key!r} of {author['given_name']} "
+                    f"{author['surname']} is not defined in the metadata"
+                )
+                raise KeyError(msg)
+
+            if key not in numbers:
+                numbers[key] = len(numbers) + 1
+
+    unused = [key for key in metadata["affiliations"] if key not in numbers]
+    if unused:
+        msg = f"These affiliations are not used by any author: {unused}"
+        raise AssertionError(msg)
+
+    return numbers
+
+
 def insert_author_list_and_affiliations(
     start: str, metadata: dict[str, Any], metadata_file: Path
 ) -> str:
     """Insert author list into the text"""
     affiliations = {
-        key: (value, i + 1)
-        for i, (key, value) in enumerate(metadata["affiliations"].items())
+        key: (metadata["affiliations"][key], number)
+        for key, number in get_affiliation_numbers(metadata).items()
     }
 
     author_entries = [get_source_file_str(metadata_file)]
@@ -760,7 +808,7 @@ def assemble_main_tex(  # noqa: PLR0913, PLR0915
     Returns
     -------
     :
-        Path to `main.tex` and the collector of the value check comments
+        Path to `main.tex`, `authors.md`, and the collector of the value check comments
         in everything which went into it
 
     Raises
@@ -847,6 +895,12 @@ def assemble_main_tex(  # noqa: PLR0913, PLR0915
         collector=collector,
     )
 
+    markdown_dir = build_dir / "markdown"
+    markdown_dir.mkdir(exist_ok=True, parents=True)
+    author_markdown_out_file = markdown_dir / "authors.md"
+    with open(author_markdown_out_file, "w", encoding="utf-8") as fh:
+        fh.write(authors_to_markdown(metadata_values))
+
     latex_dir = build_dir / "latex"
     latex_dir.mkdir(exist_ok=True, parents=True)
 
@@ -892,4 +946,4 @@ def assemble_main_tex(  # noqa: PLR0913, PLR0915
     for auxiliary_file in auxiliary:
         shutil.copy2(auxiliary_file, latex_main.parent / auxiliary_file.name)
 
-    return latex_main, collector
+    return latex_main, author_markdown_out_file, collector

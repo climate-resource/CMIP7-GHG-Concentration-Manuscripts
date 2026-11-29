@@ -1,5 +1,10 @@
 # TODOs
 
+## General
+
+- [ ] Figure out how to set things up so that running on different machines and merging PRs doesn't trigger unnecessary full rebuilds (maybe very hard or even impossible...)
+- [x] Fix up affiliation numbering so it matches the order in which they appear
+
 ## scenario GHG forcing for CMIP7 manuscript
 
 Compiled from `manuscripts/scenario-ghg-forcing-for-cmip7/*`
@@ -23,6 +28,7 @@ Paths are relative to `manuscripts/scenario-ghg-forcing-for-cmip7/` unless state
 - [ ] Ask John Daniel whether there is an official citation for the WMO data file provided for CMIP7
       (`MixingRatiosCMIP7_20250210.xlsx`, `methods.tex:832`, currently cited as a personal communication, 11 February 2025).
 - [ ] Check that Jarmo's paper does indeed describe historical emissions and sources (search for "last dataset we use is the historical emissions used for harmonising")
+- [ ] Add Claire/Simon to acknowledgements once we have their review of the papers
 
 #### Citations and cross-references
 
@@ -393,6 +399,7 @@ The section each item came from is in parentheses (see Done for the context).
 
 - [ ] (Section 6) The C3S paragraph at the end of `conclusion.tex` stays commented out until C3S is resolved
       (it also needs the C3S project name).
+- [ ] remove competing interest in historical manuscript if C3S is resolved
 
 #### Needs editor or reviewer feedback
 

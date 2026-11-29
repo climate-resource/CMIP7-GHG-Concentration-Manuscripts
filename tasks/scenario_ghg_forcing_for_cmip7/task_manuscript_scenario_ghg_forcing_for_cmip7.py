@@ -1,5 +1,5 @@
 """
-Tasks which assemble the manuscript and compile it to PDF
+Tasks which assemble the manuscript, compile it to PDF and export it to Word
 """
 
 import shutil
@@ -9,7 +9,9 @@ from typing import Annotated
 
 from pytask import Product
 
+import local.docx_export
 import local.gmd_latex
+import local.markdown_export
 import local.scenario_ghg_forcing_for_cmip7.value_checks
 from local.gmd_latex import (
     COPERNICUS_TEMPLATE_FILES,
@@ -27,19 +29,24 @@ from local.scenario_ghg_forcing_for_cmip7.config import (
     ACKNOWLEDGEMENTS,
     APPENDICES,
     AUTHOR_CONTRIBUTION,
+    AUTHOR_MARKDOWN,
     BUILD_DIR,
     CLEAN_COPERNICUS_TEMPLATE_FILENAME,
     CODE_AND_DATA_AVAILABILITY,
     COMPETING_INTERESTS,
     CONCLUSION,
     COPERNICUS_TEMPLATE_DIR,
+    DOCX_DIR,
     FIGURE_FILES,
     FILES_TO_INLINE,
     INTRODUCTION,
+    LATEX_AUX,
     LATEX_DIR,
     LATEX_MAIN,
     MAGICC_SUMMARY,
     METADATA,
+    OUTPUT_AUTHOR_MARKDOWN,
+    OUTPUT_DOCX,
     OUTPUT_PDF,
     REFERENCES_BIB,
     REPLACEMENTS,
@@ -108,7 +115,9 @@ def task_assemble_latex(  # noqa: PLR0913
         local.scenario_ghg_forcing_for_cmip7.value_checks.__file__
     ),
     gmd_latex_source: Path = Path(local.gmd_latex.__file__),
+    markdown_export_source: Path = Path(local.markdown_export.__file__),
     main_tex: Annotated[Path, Product] = LATEX_MAIN,
+    author_markdown: Annotated[Path, Product] = AUTHOR_MARKDOWN,
     latex_support_files: Annotated[list[Path], Product] = LATEX_SUPPORT_FILES,
 ) -> None:
     """
@@ -117,7 +126,7 @@ def task_assemble_latex(  # noqa: PLR0913
     Fails if any value check comment's statement no longer holds
     or has no check.
     """
-    latex_main, collector = assemble_main_tex(
+    latex_main, written_author_markdown, collector = assemble_main_tex(
         **manuscript_files,
         replacements=replacements,
         metadata=metadata,
@@ -132,6 +141,10 @@ def task_assemble_latex(  # noqa: PLR0913
         msg = f"Assembly wrote {latex_main}, expected {main_tex}"
         raise AssertionError(msg)
 
+    if author_markdown != written_author_markdown:
+        msg = f"Assembly wrote {written_author_markdown}, expected {author_markdown}"
+        raise AssertionError(msg)
+
     value_check_report = run_value_checks(
         collector.specs, get_value_checks(bundle_dir=BUNDLE_DIR)
     )
@@ -143,10 +156,43 @@ def task_compile_pdf(
     main_tex: Path = LATEX_MAIN,
     latex_support_files: list[Path] = LATEX_SUPPORT_FILES,
     output_pdf: Annotated[Path, Product] = OUTPUT_PDF,
+    main_aux: Annotated[Path, Product] = LATEX_AUX,
 ) -> None:
-    """Compile `main.tex` to PDF"""
+    """
+    Compile `main.tex` to PDF
+
+    Latex's `.aux` file is also a product, as the Word export uses its numbering.
+    """
     # stderr, as in scripts/compile-gmd-template-based-latex.py
     built_pdf = compile_latex(main_tex, output_sink=sys.stderr)
 
     output_pdf.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(built_pdf, output_pdf)
+
+
+def task_export_docx(  # noqa: PLR0913
+    main_tex: Path = LATEX_MAIN,
+    main_aux: Path = LATEX_AUX,
+    author_markdown: Path = AUTHOR_MARKDOWN,
+    latex_support_files: list[Path] = LATEX_SUPPORT_FILES,
+    docx_export_source: Path = Path(local.docx_export.__file__),
+    output_docx: Annotated[Path, Product] = OUTPUT_DOCX,
+    output_author_markdown: Annotated[Path, Product] = OUTPUT_AUTHOR_MARKDOWN,
+) -> None:
+    """
+    Export the compiled manuscript to Word
+
+    Also copies the author list, as markdown, next to the Word file.
+
+    For review, e.g. by uploading to Google Drive and opening with Google Docs.
+    """
+    local.docx_export.export_to_docx(
+        latex_main=main_tex,
+        output=output_docx,
+        work_dir=DOCX_DIR,
+        aux_file=main_aux,
+        bibliography=LATEX_DIR / REFERENCES_BIB.name,
+    )
+
+    # Copy author list as markdown too
+    shutil.copy2(author_markdown, output_author_markdown)
