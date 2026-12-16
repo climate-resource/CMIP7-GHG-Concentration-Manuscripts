@@ -390,16 +390,23 @@ Paths are relative to `manuscripts/historical-ghg-forcing-for-cmip7/` unless sta
 
 The section each item came from is in parentheses (see Done for the context).
 
+- [x] (Section 6) The C3S paragraph at the end of `conclusion.tex` stays commented out until C3S is resolved
+      (it also needs the C3S project name). (decided not to include this in the end, it doesn't apply to all co-authors)
+- [x] remove competing interest in historical manuscript if C3S is resolved
+- [ ] incorporate co-author feedback from https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2
+- [ ] full review of updated version against comments in https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2
+
+Email to co-author notes:
+
+1. https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2 has all comments. [TODO new word doc based on updated latex] is the updated clean version which I will submit. Two days for anything urgent, otherwise we just deal with it all in revisions
+
+
 #### To ask co-authors
 
-- [ ] (Section 10) Invite all the data producers to be co-authors (ZN to do, not a manuscript edit)
-- [ ] (Section 5) Ask co-authors for other (ideally independent) comparison datasets (`results.tex:10-11`).
+- [x] (Section 10) Invite all the data producers to be co-authors (ZN to do, not a manuscript edit)
+- [x] (Section 5) Ask co-authors for other (ideally independent) comparison datasets (`results.tex:10-11`).
 
 #### Waiting on others
-
-- [ ] (Section 6) The C3S paragraph at the end of `conclusion.tex` stays commented out until C3S is resolved
-      (it also needs the C3S project name).
-- [ ] remove competing interest in historical manuscript if C3S is resolved
 
 #### Needs editor or reviewer feedback
 
