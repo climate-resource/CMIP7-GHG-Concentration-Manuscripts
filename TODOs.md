@@ -395,6 +395,11 @@ The section each item came from is in parentheses (see Done for the context).
 - [x] remove competing interest in historical manuscript if C3S is resolved
 - [ ] incorporate co-author feedback from https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2
 - [ ] full review of updated version against comments in https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2
+- [ ] switch all appendices to being supplementary information instead (against journal advice technically, but avoids getting stuck in a copy editing backlog)
+    - [ ] compile a separate document as SI
+    - [ ] come up with a system for ensuring that the cross references between the two are correct
+    - [ ] update the text to ensure all cross references work
+- [ ] Go through leftover TODOs again
 
 Email to co-author notes:
 
