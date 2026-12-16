@@ -410,13 +410,15 @@ Here we give the exact data sources used and the N_2O-specific details of each s
 
 For N_2O, we use both the NOAA HATS \citep{dutton_hats-n2o_2022} and AGAGE \citep{prinn_ale-gage-agage_2000,prinn_agage_2018} networks (Fig.~\ref{fig:methods-n2o}).
 When referring to `AGAGE' data, we also mean data from the predecessor GAGE and ALE networks \citep{prinn_ale-gage-agage_2000}.
-We downloaded the AGAGE data from its previous portal (\url{https://agage2.eas.gatech.edu/data_archive/}, no longer accessible).
+For all gases for which AGAGE data is available,
+we downloaded the data from its previous portal (\url{https://agage2.eas.gatech.edu/data_archive/}),
+which is no longer accessible.
 % The portal is https://agage2.eas.gatech.edu/data_archive/, we used its February 2025 update
 % (Agage_gcmd_gcms.data.2025_02_01.tar.gz in its README, monthly files created 29 January 2025).
 % Checked (2026-12-15) against the monthly baseline files of AGAGE's published versions:
 % 475 of the 476 files with data end in the same month as version 20250123 (only 147 of 477 for version 20250721)
 % and approximately 89% of the shared months are the same to within rounding.
-This most closely matches \citet{prinn_agage-dataset_2025}, but there are small differences.
+The data we used most closely matches \citet{prinn_agage-dataset_2025}, but there are small differences.
 For the exact set of data we used, see the archived data in our Zenodo record \citep{nicholls_cmip-ghg-forcing_2025}.
 % Calibration scales: we don't convert between the networks' scales (general approach, Step 1).
 % For N2O, this is not needed: following \citet{meinshausen_historical-ghgs_2017} (Section~2),
