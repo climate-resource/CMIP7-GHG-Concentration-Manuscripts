@@ -112,7 +112,7 @@ surname = "Crotwell"
 affiliations = ["cires", "noaa-gml"]
 contributions_initials = "MC"
 contributions = [
-    "input-data-noaa-hats-combined",
+    # "input-data-noaa-hats-combined",
     "input-data-noaa-hats-flask",
     "review-and-editing",
 ]
@@ -131,7 +131,7 @@ contributions = [
 given_name = "Elise S."
 surname = "Droste"
 affiliations = ["noc"]
-contributions_initials = "ED"
+contributions_initials = "ESD"
 contributions = [
     "input-data-droste-pfcs",
     "review-and-editing",
@@ -358,7 +358,6 @@ affiliations = ["csirobm"]
 contributions_initials = "AS"
 contributions = [
     "input-data-agage-cape-grim",
-    "input-data-law-dome-menking",
     "review-and-editing",
 ]
 

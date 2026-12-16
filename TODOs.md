@@ -399,11 +399,15 @@ The section each item came from is in parentheses (see Done for the context).
     - [ ] compile a separate document as SI
     - [ ] come up with a system for ensuring that the cross references between the two are correct
     - [ ] update the text to ensure all cross references work
+- [ ] Update AGAGE reference in generated tables to use the specific dataset reference
+- [ ] Add Sowers 2002 reference to the list of N2O other sources. Sowers, T., A. Rodebaugh, N. Yoshida, and S. Toyoda (2002), Extending records of the isotopic composition of atmospheric N2O back to 1800 AD from air trapped in snow at the South Pole and the Greenland Ice Sheet Project II ice core, Global Biogeochemical Cycles, 16(4), 10, doi:10.1029/2002gb001911.
+- [ ] add colour bar to all panels like Fig A1a) and b)
 - [ ] Go through leftover TODOs again
 
 Email to co-author notes:
 
 1. https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2 has all comments. [TODO new word doc based on updated latex] is the updated clean version which I will submit.
+1. Double check acknowledgements: things got a bit mangled with multiple edits so your acknowledgements may not have come through correctly
 1. Two days for anything urgent, otherwise we just deal with it all in revisions
 1. If you haven't replied to me to confirm co-authorship, please do within two days otherwise I'll submit without you. If you see this after I have submitted, just reply anyway and I will add you as part of revisions
     - include list in email

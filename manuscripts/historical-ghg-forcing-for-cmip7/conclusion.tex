@@ -1,18 +1,18 @@
 We have produced the greenhouse gas concentration forcing dataset for use in the historical, piControl
-and other experiments in CMIP7 \citep[see publications that describe CMIP7 experiments, e.g.,][]{dunne_cmip7_2025}.
+and other experiments in CMIP7 \citep[for details of these other experiments, see the publications that describe CMIP7 experiments, e.g.,][]{dunne_cmip7_2025} [TODO add citation of https://gmd.copernicus.org/articles/18/4399/2025/].
 A full user guide can be found at \url{https://doi.org/10.5281/zenodo.23521231} \citep{nicholls_historical-user-guide_2026}.
 Like the other forcings datasets, the latest version
 and versions to use in CMIP7 experiments can be found at
 % \newline \mbox{\url{https://input4mips-cvs.readthedocs.io/en/latest/}},
-\url{https://input4mips-cvs.readthedocs.io/en/latest/},
+\url{https://input4mips-cvs.readthedocs.io/en/latest/} (accessed 2026-12-16),
 with the specific page for greenhouse gas forcing being
-\newline \mbox{\url{https://input4mips-cvs.readthedocs.io/en/latest/dataset-overviews/greenhouse-gas-concentrations/}}.
+\newline \mbox{\url{https://input4mips-cvs.readthedocs.io/en/latest/dataset-overviews/greenhouse-gas-concentrations/}} (accessed 2026-12-16).
 Further guidance on how to use forcings in each CMIP experiment can be found at
-\newline \mbox{\url{https://wcrp-cmip.github.io/cmip7-guidance/docs/CMIP7/Experiment_set_up_and_Forcings/}}.
+\newline \mbox{\url{https://wcrp-cmip.github.io/cmip7-guidance/docs/CMIP7/Experiment_set_up_and_Forcings/}} (accessed 2026-12-16).
 The conventions for recording which forcings were used in a simulation are not yet settled,
-so these guidance pages, rather than this paper, should be used as the primary source of information.
+so these guidance pages, rather than this paper, should be used as the primary source of information for CMIP7 simulations.
 
-Compared to the CMIP6 dataset, the changes are minor.
+Changes in the forcings dataset between the CMIP7 and CMIP6 datasets are minor.
 % value-check: {"tag": "co2-diff-from-cmip6-all-radiative-effect", "unit": "W/m^2", "upper": 0.06, "lower": 0.055}
 % value-check: {"tag": "co2-diff-from-cmip6-all-year", "unit": "yr", "upper": 250, "lower": 150}
 % The other gases' differences are smaller, so CO_2's is the maximum
@@ -32,11 +32,8 @@ Over the period used in the historical and piControl experiments, i.e. 1850 onwa
 % value-check: {"tag": "hfc134aeq-diff-from-cmip6-1850-on-radiative-effect", "unit": "W/m^2", "upper": 0.02, "lower": 0}
 the maximum difference is approximately 0.025~W/m2 in the CO_2 dataset in 1969.
 
-While the analysis we have done here suggests that the dataset
-accurately and faithfully represents the variations in atmospheric greenhouse gas concentrations
-over the last two thousand years, there are clear areas for improvement (Sect.~\ref{sec:discussion}).
-To avoid delaying the wider CMIP work effort,
-timely delivery was a key criterion for this dataset (Sect.~\ref{sec:output-dataset-requirements}),
-which is why many elements were left unimproved
-(and indeed why this manuscript comes out so long after the dataset itself was published).
-We look forward to developing on this dataset to provide an improved product for users.
+We have also illustrated the consistency between our dataset and major observational products over the modern measurement period.
+Confidence in the earlier time periods depends on available ice cores and the theoretical arguments that underpin our representation of seasonal and spatial structure.
+
+We have also identified a number of areas for improvement.
+Future work will target these areas, further develop the underlying method and provide more frequent updates.

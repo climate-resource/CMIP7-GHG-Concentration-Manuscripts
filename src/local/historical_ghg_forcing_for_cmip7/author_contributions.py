@@ -42,10 +42,15 @@ CONTRIBUTIONS = {
         # "at Barrow (Alaska) and Mauna Loa (Hawaii)"
     ),
     "input-data-noaa-hats-combined": (
-        "provided the NOAA GML Halocarbons and other Atmospheric Trace Species (HATS) "
-        "combined data products (CCl_4, CFC-11, CFC-113, CFC-12, N_2O and SF_6)"
+        "provided the NOAA GML "
+        "Long-term Observations of Greenhouse gases and Ozone-depleting Substances "
+        "(LOGOS) combined data products (CCl_4, CFC-11, CFC-113, CFC-12, N_2O and SF_6)"
     ),
-    "input-data-noaa-hats-flask": "provided the NOAA GML HATS flask data",
+    "input-data-noaa-hats-flask": (
+        "provided the NOAA GML "
+        "Long-term Observations of Greenhouse gases and Ozone-depleting Substances "
+        "(LOGOS) flask data"
+    ),
     "input-data-agage-ale-gage": (
         "provided the data from AGAGE's predecessor networks, ALE and GAGE"
     ),
@@ -128,7 +133,7 @@ CONTRIBUTIONS = {
     # "figures-design": "designed the figures",
     "original-draft": "wrote the original draft",
     "review-and-editing": "contributed to review and editing",
-    "funding-acquisition": "acquired funding",
+    "funding-acquisition": "acquired funding to produce the dataset",
 }
 """What each contribution tag is written as
 
