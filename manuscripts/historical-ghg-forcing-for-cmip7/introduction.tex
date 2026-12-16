@@ -54,7 +54,54 @@ as well as global-means, hemispheric-means and datasets that include latitudinal
 No dependency on longitude is provided.
 For a brief discussion on how add a vertical dimension to these datasets, see Sect.~\ref{ssec:methods-vertical}.
 
-% Bring back in if requested by reviewers
+Producing a single, spatially and temporally complete CMIP forcing dataset (Sect.~\ref{sec:output-dataset-requirements})
+requires combining multiple observational records and making subjective methodological choices to fill gaps (Sect.~\ref{sec:methods}).
+The result is tailored to CMIP and is not an authoritative observational record;
+where raw observations can be used, the underlying observational products can be preferable for other use cases.
+Particular caution is warranted for the less extensively evaluated pre-1850 period and for applications requiring greater precision,
+such as atmospheric inversions, for which our relatively simple approach to combining data sources may be unsuitable.
+% % The long version of the above, in case we need it.
+% These requirements have some key implications.
+% Firstly, the requirement of completeness means that
+% we (and other forcings providers)
+% must make a number of choices to fill gaps in observational data, both spatially and temporally.
+% These choices usually mean that forcings will differ from the raw data products that underpin them.
+% These differences should not be taken as a sign that the raw data is problematic
+% (on the contrary, the raw data is usually the better source, if you can use it),
+% but are a sign that the process of creating a temporally and spatially complete data product comes with compromises.
+% In practice, these gaps are usually filled by including data from a number of different sources,
+% meaning that most forcings are composite data products.
+% Combining data from multiple sources comes with a number of subjective choices
+% for which no objective answer and a decision must simply be made.
+% In the best case, there is time to consider the implications of each different choice.
+% In the worst case, this time is not available and a choice is made,
+% with a thorough analysis of the pros and cons of other choices having to be left to future work.
+%
+% The requirement to produce a single, best-estimate dataset further compels us and other forcings providers to make choices:
+% providing multiple datasets and letting users choose based on their own use case is not an option.
+% In practice, forcings providers produce the best-estimate data product that they can,
+% based on their knowledge of the underlying data products and the CMIP use case.
+% However, it is again important to reinforce that forcings products
+% should not be viewed as an authoritative set of global observations.
+% They are a best-estimate, suitable for the CMIP exercise,
+% but they do not imply that one product is better than another
+% or that the numbers they provide are better
+% than those from other, particularly more directly observation-based, exercises.
+%
+% Given their unique requirements, potential users must be aware
+% that CMIP forcings may not be the most appropriate dataset for their use case
+% or that some post-processing might be required to make the dataset work for a different use case.
+% In any given forcing dataset, there are likely to be underlying choices which,
+% were the forcings to be produced for a different context, would be different.
+% For the greenhouse gas forcings specifically, there are two key choices to flag.
+% The first is that the key application is for simulations that start in 1850.
+% While our dataset begins in year 1, the period from year 1 to year 1849 has been checked in far less detail
+% and therefore should be considered carefully before being used for studies that focus on the pre-1850 period.
+% The second is that we combine multiple data sources in a relatively crude way.
+% For studies that required greater precision or specificity, e.g. inversion studies,
+% these choices may not be appropriate.
+
+% % Bring back in if requested by reviewers
 % The output datasets extend from year 1 to the end of 2022.
 % The CMIP7 historical experiment runs to the end of 2021,
 % so this means that users have one more year of data than they strictly need,
