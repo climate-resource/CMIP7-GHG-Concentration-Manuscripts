@@ -455,7 +455,7 @@ def generate_cfc12_like_per_gas_table(
             "extension",
             "years",
             "source",
-            "year",
+            "Departure year",
             f"value [{PRE_INDUSTRIAL_UNIT}]",
             "source",
         )
