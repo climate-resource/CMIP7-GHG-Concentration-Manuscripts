@@ -408,6 +408,7 @@ Email to co-author notes:
 
 1. https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2 has all comments. [TODO new word doc based on updated latex] is the updated clean version which I will submit.
 1. Double check acknowledgements: things got a bit mangled with multiple edits so your acknowledgements may not have come through correctly
+1. Double check contributions: anything missing is my fault, just let me know and I'll update
 1. Two days for anything urgent, otherwise we just deal with it all in revisions
 1. If you haven't replied to me to confirm co-authorship, please do within two days otherwise I'll submit without you. If you see this after I have submitted, just reply anyway and I will add you as part of revisions
     - include list in email
