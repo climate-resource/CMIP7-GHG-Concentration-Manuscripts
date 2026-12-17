@@ -2,29 +2,30 @@
 \label{sec:methods}
 
 To derive our dataset, we largely follow the methods described in \citet{meinshausen_historical-ghgs_2017}.
-However, we have made changes in a number of places and completely re-implemented the underlying software so,
-for reasons of clarity and accuracy, we describe the method in full.
+However, we have made changes in a number of places and completely re-implemented the underlying software.
+% In this section we describe the method in full.
 
 \subsection{Motivation}
 \label{ssec:methods-motivation}
 
-Our method is driven by the requirements (Sect.~\ref{sec:output-dataset-requirements}).
-This major requirement is in how they method can be applied.
-Firstly, the method has to allow us to produce a dataset
+Our method is driven by the requirements outlined in Sect.~\ref{sec:output-dataset-requirements}.
+Firstly, the method must produce a dataset
 which extends from year 1 to as close to present-day as possible.
-Secondly, future concentration forcings will also need to be produced [TODO cite future forcing paper].
-So, our method also needs to be able to be applied to produce future concentration forcings
+Secondly, future concentration forcings must be produced \citep{nicholls_scenario-ghgs_2026}.
+Therefore, the method must be able to produce future concentration forcings
 that are consistent with the historical forcings.
-This is a limiting factor.
-It means that we can only rely on methods that can be applied over a timespan from year 1
-to the end of the scenario forcings (2500 in CMIP6 \citealp{meinshausen_ssp-ghgs_2020}).
-As a result, we have to stick to relatively simple methods
+This is a limiting factor as the method must be suitable for producing forcings
+from year 1 to the end of the scenario forcings (2500 in CMIP6 \citealp{meinshausen_ssp-ghgs_2020}).
+As a result, we use relatively simple methods
 that can be extended with basic regressions and scaling arguments.
-More sophisticated methods that rely on detailed inputs may work well for the present-day and recent decades
-but there is limited detailed information available in the past
-and modelling to produce detailed information in the future is usually too expensive (i.e. slow) to be used for producing future forcings.
+% % Redundant, can be added if needed
+% More sophisticated methods that rely on detailed inputs may work well for the present-day and recent decades
+% but there is limited detailed information available in the past
+% and modelling to produce detailed information in the future is usually too expensive (i.e. slow) to be used for producing future forcings.
 Working within these constraints and dropping non-essential features like longitudinal gradients
-(which are generally small because of greenhouse gases' well-mixed nature on climate relevant timescales),
+(which are generally small),
+% Commented out by David Etheridge, not sure why
+% because of greenhouse gases' well-mixed nature on climate relevant timescales)
 while also capturing key features of greenhouse gas concentrations like their seasonality and latitudinal gradient,
 has played a key role in shaping the method used here.
 
@@ -33,10 +34,10 @@ has played a key role in shaping the method used here.
 
 For all greenhouse gases, the first dataset
 % value-check: {"tag": "native-grid-lat-band-width", "unit": "degree", "lower": 15, "upper": 15}
-that we generate has monthly temporal resolution and 15\textdegree~latitudinal spatial resolution.
+that we generate has monthly temporal and 15\textdegree~latitudinal spatial resolution.
 We refer to this grid as our `native resolution', and therefore to these datasets
 as our `native resolution datasets'.
-From the native resolution datasets, we create higher and lower resolution data products
+From these native resolution datasets, we create higher and lower resolution data products
 (see Sect.~\ref{ssec:methods-derived-grids}).
 
 Although there are differences in the methods and limitations for each gas, the general approach can
@@ -54,22 +55,23 @@ be broken down as follows:
         Pollution events, i.e. measurements influenced by nearby sources, do happen,
         but they should not have an outsized effect on the monthly- and spatial-means that we provide.
         Where data providers produce monthly aggregations,
-        we trust them to take pollution events into account in a more sophisticated way than we could
-        and to make subjective choices such as which measurements are appropriate to include in such an aggregation.
+        we trust them to consider pollution events
+        and to make subjective choices, such as which measurements are appropriate to include in such an aggregation.
         % (for the AGAGE and NOAA monthly values that we use, by only including measurements
         % that are representative of background, also called baseline, conditions).
         Where data providers do not produce monthly aggregations,
         % (NOAA's HATS flask data, used for some of the gases processed like CFC-12,
         % Sect.~\ref{sssec:methods-cfc12-like-collect-observations}),
-        we calculate each site's monthly value as the mean of all samples in that month,
-        without filtering out pollution events following \citet{meinshausen_historical-ghgs_2017}.
-        For these gases, pollution events are likely to have an outsized effect on our monthly values.
+        we calculate each measurement site's monthly value as the mean of all samples in that month,
+        without filtering out pollution events, following \citet{meinshausen_historical-ghgs_2017}.
+        % % Add back in if we needed
+        % For these gases, pollution events may have an effect on our monthly values.
         % This is also a difference from \citet{meinshausen_historical-ghgs_2017},
         % who used AGAGE monthly means that include pollution events (their Section~2.1.1).
 
         We use the observations on the calibration scales on which they are reported,
         i.e. we do not convert between the calibration scales of different observation networks.
-        Time pressure meant that we did not explore the differences between calibration scales in depth.
+        % Time pressure meant that we did not explore the differences between calibration scales in depth.
         This is a limitation, but the differences are acceptable for the purposes of this dataset
         (as in \citet{meinshausen_historical-ghgs_2017},
         see their Section~6.4, Sect.~\ref{sec:output-dataset-requirements}
