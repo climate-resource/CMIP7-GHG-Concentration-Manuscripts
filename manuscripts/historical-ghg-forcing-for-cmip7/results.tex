@@ -5,14 +5,10 @@
 % - not including CMIP5 at this point on purpose.
 %   It's not really relevant anymore, given how old CMIP5 concentrations are.
 %   (Belongs better in a forcings difference paper)
-%
-% ZNTODOs:
-% - ask co-authors for suggestions of other datasets to compare to
-%   (ideally independent ones)
 
-In this section we discuss the output datasets.
-Here we focus on the values and features of the dataset.
-For people who are interested in how to use the datasets,
+% In this section, we discuss the output datasets.
+Here we focus on the values and features of the output dataset.
+For those interested in how to use the datasets,
 we refer to the dedicated user guide \citep{nicholls_historical-user-guide_2026}.
 
 \subsection{A note on radiative effect comparisons}
@@ -25,16 +21,16 @@ To convert from atmospheric concentrations to W/m2,
 % Checked manually (2026-10-08), not with a value check (the values are hard-coded):
 % `RADIATIVE_EFFICIENCIES` in `src/local/historical_ghg_forcing_for_cmip7/comparison_data.py`
 % matches Table 7.SM.7 of the AR6 WG1 Ch. 7 SM.
-we multiply by linear radiative efficiencies from \citet{IPCC_AR6-WG1-Ch-7-SM_2021}.
-We call the result the approximate radiative effect,
+we multiply by the radiative efficiencies from \citet{IPCC_AR6-WG1-Ch-7-SM_2021}.
+We call the result the approximate radiative effect
 to distinguish it from (effective) radiative forcing.
-Using linear radiative efficiencies allows us to provide this conversion for all concentrations over all time,
-rather than having to arbitrarily pick a particular point in time as the reference point
-(and therefore arbitrarily setting radiative effect differences for that point in time to zero).
-This approximation matches or overestimates the true (effective) radiative forcing,
-because true radiative forcing is reduced as each wavelength band saturates as greenhouse gas concentrations increase.
-As a result, the approximate radiative effect differences shown here are the `worst case' differences
-i.e. the most conservative choice when considering differences.
+% Using linear radiative efficiencies allows us to provide this conversion for all concentrations over all time,
+% rather than having to arbitrarily pick a particular point in time as the reference point
+% (and therefore arbitrarily setting radiative effect differences for that point in time to zero).
+This approximation matches or overestimates the (effective) radiative forcing,
+because radiative forcing is reduced as each wavelength band saturates as greenhouse gas concentrations increase.
+As a result, the approximate radiative effect differences shown here are the `worst case' differences,
+i.e., the most conservative choice when considering differences.
 Users, particularly modelling teams, should note that they may see smaller effects than this
 when they use more accurate conversions from concentrations to (effective) radiative forcing
 or apply these concentrations in their own radiative balance calculations.
@@ -68,8 +64,8 @@ The annual-mean values agree to within approximately 1~ppm from 1982 onwards.
 % value-check: {"tag": "co2-mauna-loa-lat-bin", "unit": "degree", "upper": 22.5, "lower": 22.5}
 Before 1982, our values are approximately 1--2~ppm higher than Mauna Loa's.
 % value-check: {"tag": "co2-mauna-loa-offset", "unit": "ppm", "lower": 1.4, "upper": 1.6}
-This is mainly because of the harmonisation (Sect.~\ref{ssec:methods-co2})
-(which is done to avoid a step in the output, for discussion see Sect.~\ref{sec:discussion}).
+This is mainly because of the harmonisation (Sect.~\ref{ssec:methods-co2}),
+which is done to avoid a step in the output, for discussion see Sect.~\ref{sec:discussion}.
 % Notes on the merged Law Dome--Mauna Loa record we use as input (not NOAA's Mauna Loa timeseries we compare against):
 % the original run downloads Scripps' `spline_merged_ice_core_yearly.csv`
 % from their `merged_ice_core_mlo_spo` product (see the original run's `scripps_handling.py`).
@@ -82,8 +78,8 @@ This is mainly because of the harmonisation (Sect.~\ref{ssec:methods-co2})
 % Including the South Pole and the spline smoothing may explain this (not checked).
 % value-check: {"tag": "co2-diff-from-igcc", "unit": "ppm", "upper": 2.5, "lower": 1.5}
 The output dataset also matches IGCC's annual timeseries \citep{forster_igcc_2026,smith_igcc-forcings_2026} to within approximately 2~ppm,
-with the bigger differences coming over the period which the NOAA data does not cover,
-i.e. before 1979, where IGCC uses the timeseries from the IPCC's Sixth Assessment Report \citep[AR6,][]{IPCC_AR6-WG1-Annex-III_2021}
+with the largest differences over the period which the NOAA data does not cover,
+i.e., before 1979 where IGCC uses the timeseries from the IPCC's Sixth Assessment Report \citep[AR6,][]{IPCC_AR6-WG1-Annex-III_2021}
 which, for CO_2 before 1980, is the CMIP6 dataset adjusted to match AR6's assessed 1850 value.
 The agreement over the period that the NOAA data covers is much closer.
 % value-check: {"tag": "co2-noaa-global-mean-start", "unit": "yr", "upper": 1979, "lower": 1979}
@@ -104,8 +100,7 @@ From 1979 onwards, the differences are less than 0.7~ppm.
 This agreement is unsurprising given that the IGCC timeseries is also based on NOAA data.
 % (for CO_2, IGCC uses NOAA's global-mean alone).
 While these datasets are not totally independent of our dataset (NOAA's network is used as an input),
-this provides confidence that the data processing and statistical modelling we have performed are not introducing artefacts in the outputs
-and that the method we have used allows us to reproduce the key spatial and temporal features of the input datasets.
+these comparisons demonstrate consistency of the global-, annual-mean and the seasonal cycle with the observational network products.
 
 The dataset has changed relatively little from the CMIP6 dataset, despite the completely new implementation of the methods.
 % value-check: {"tag": "co2-diff-from-cmip6-1850-on", "unit": "ppm", "upper": 2, "lower": -2}
@@ -119,20 +114,25 @@ Over the length of the dataset, the maximum deviation is 4.4~ppm in around year 
 % value-check: {"tag": "co2-diff-from-cmip6-obs-network", "unit": "ppm", "upper": 0.5, "lower": -0.5}
 The changes over the period where we use the observation network, i.e. from 1981 onwards, are less than 0.5~ppm.
 
-The changes from CMIP6 are driven by how we extend the dataset back in time before the availability of the observation network.
-Rather than relying on ice cores and performing our own smoothing, as was done in \citet{meinshausen_historical-ghgs_2017},
-we instead used the merged Law Dome--Mauna Loa record \citep{keeling_co2-exchanges_2001,rubino_law-dome-dataset_2019,etheridge_law-dome-co2_1996,macfarling-meure_law-dome_2006}
-and smoothed ice core values from \citet{menking_law-dome_2025}.
+The changes from CMIP6 are driven by how we extend the dataset back in time before the availability of the observation network,
+most notably the change in input datasets.
+% Rather than relying on ice cores and performing our own smoothing, as was done in \citet{meinshausen_historical-ghgs_2017},
+% we instead used the merged Law Dome--Mauna Loa record \citep{keeling_co2-exchanges_2001,rubino_law-dome-dataset_2019,etheridge_law-dome-co2_1996,macfarling-meure_law-dome_2006}
+% and smoothed ice core values from \citet{menking_law-dome_2025}.
 % Both features are within the CMIP6 timeseries itself (our timeseries is smooth over these periods),
 % they are what produces the dip and spike in the CMIP7 - CMIP6 difference (Fig.~\ref{fig:results-co2}g)).
 % value-check: {"tag": "co2-cmip6-1943-1948-increase", "unit": "ppm", "upper": 0.2, "lower": 0}
 % value-check: {"tag": "co2-1943-1948-increase", "unit": "ppm", "upper": 1.25, "lower": 1.15}
-These datasets produce different results,
+The updated input datasets we use produce different results,
 most notably removing a flattening in the CMIP6 dataset in the 1940s
 (CMIP6 increases by less than 0.2~ppm between 1943 and 1948, compared to 1.2~ppm in our dataset)
 % value-check: {"tag": "co2-cmip6-1973-spike", "unit": "ppm", "upper": 2.0, "lower": 1.5}
 % value-check: {"tag": "co2-1973-spike", "unit": "ppm", "upper": 0.1, "lower": 0}
 and a \textasciitilde{}2~ppm spike in the CMIP6 dataset in 1973.
+% TODO add valuez check here
+In addition, the CMIP7 dataset has a much more notable short-term (approximately 100-year) oscillation
+than the CMIP6 dataaset had.
+For paleoclimate studies, a different smoothing may want to be used in order to remove this oscillation.
 
 \begin{figure}[tp]
 \includegraphics[width=12cm]{@co2-results-figure@}
