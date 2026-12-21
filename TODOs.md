@@ -393,7 +393,7 @@ The section each item came from is in parentheses (see Done for the context).
 - [x] (Section 6) The C3S paragraph at the end of `conclusion.tex` stays commented out until C3S is resolved
       (it also needs the C3S project name). (decided not to include this in the end, it doesn't apply to all co-authors)
 - [x] remove competing interest in historical manuscript if C3S is resolved
-- [ ] incorporate co-author feedback from https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2
+- [x] incorporate co-author feedback from https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2
 - [ ] full review of updated version against comments in https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2
 - [ ] switch all appendices to being supplementary information instead (against journal advice technically, but avoids getting stuck in a copy editing backlog)
     - [ ] compile a separate document as SI
@@ -409,9 +409,9 @@ Email to co-author notes:
 1. https://docs.google.com/document/d/1WS1emOccRzBz3SRbnyAEzIXH1H3diicq/edit#heading=h.jz0qvljlgqt2 has all comments. [TODO new word doc based on updated latex] is the updated clean version which I will submit.
 1. Double check acknowledgements: things got a bit mangled with multiple edits so your acknowledgements may not have come through correctly
 1. Double check contributions: anything missing is my fault, just let me know and I'll update
-1. Two days for anything urgent, otherwise we just deal with it all in revisions
-1. If you haven't replied to me to confirm co-authorship, please do within two days otherwise I'll submit without you. If you see this after I have submitted, just reply anyway and I will add you as part of revisions
-    - include list in email
+1. Will submit in week of Jan 11. Please only give me essential changes, time for anything non-essential has passed (or do them in revisions)
+1. If you haven't replied to me to confirm co-authorship, please do so before Jan 11 otherwise I'll submit without you. If you see this after I have submitted and want to join, reply and I will add you as part of revisions
+    - include list of people we haven't heard from in email
     - check confirmations against https://docs.google.com/document/d/1j8ZFsPlyo9u-s-JbxIqALZbImX2YFYR3KhKRMXy9IxE/edit?tab=t.0
 
 
@@ -435,6 +435,6 @@ Email to co-author notes:
 
 Low priority, not manuscript-blocking (skip the `src/local` tooling items for now).
 
-- [ ] (Section 2) CH_4 Law Dome smoothing figure (noise, windows, regression; `methods.tex:821-823`, "if requested by reviewers").
-- [ ] (Section 9) `data_loading.py:140,298,333,337,353,461,494,498,520`: ESGF result checking, loading logic, hard-coded paths.
-- [ ] (Section 9) `esgf/` TODOs: uniqueness constraints, process count, mapping organisation, node handling, URL sorting, chunk sizes, retry logic.
+- [ ] (Section 2) CH_4 Law Dome smoothing figure (noise, windows, regression; `methods.tex:821-823`, "if requested by reviewers"). If we build this, do it based on the figures that are in the notebook which did this smoothing
+- [ ] (Section 9, probably will never do here, do in esmporium instead) `data_loading.py:140,298,333,337,353,461,494,498,520`: ESGF result checking, loading logic, hard-coded paths.
+- [ ] (Section 9, probably will never do here, do in esmporium instead) `esgf/` TODOs: uniqueness constraints, process count, mapping organisation, node handling, URL sorting, chunk sizes, retry logic.
