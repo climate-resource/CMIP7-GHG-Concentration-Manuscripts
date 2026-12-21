@@ -101,8 +101,10 @@ SOURCE_BIBKEYS: dict[str, tuple[str, ...]] = {
     "NOAA co2 in-situ": ("thoning_co2-in-situ_2024",),
     "NOAA ch4 surface-flask": ("lan_ch4-flask_2024",),
     "NOAA ch4 in-situ": ("thoning_ch4-in-situ_2024",),
-    # The reference AGAGE asks for, whichever of its networks the data is from
-    "AGAGE": ("prinn_ale-gage-agage_2000",),
+    # The reference AGAGE asks for, whichever of its networks the data is from,
+    # and the published dataset version closest to the data we used
+    # (see the methods)
+    "AGAGE": ("prinn_ale-gage-agage_2000", "prinn_agage-dataset_2025"),
     "AGAGE ALE": ("prinn_ale-gage-agage_2000",),
     "AGAGE GAGE": ("prinn_ale-gage-agage_2000",),
     "AGAGE Arnold et al. 2013": ("arnold_nf3_2013",),
@@ -205,6 +207,9 @@ SOURCES_NOT_IN_DEPENDENCIES_DB: dict[str, dict[str, tuple[str, ...]]] = {
     # PRIMAP-hist emissions, which the latitudinal gradient is regressed against
     "co2": {OTHER: ("gutschow_primap-hist-dataset_2024", "gutschow_primap-hist_2016")},
     "ch4": {OTHER: ("gutschow_primap-hist-dataset_2024", "gutschow_primap-hist_2016")},
+    # Part of the Ghosh et al. (2023) compilation (via Menking et al., 2025),
+    # the only part of it not otherwise in the list
+    "n2o": {OTHER: ("sowers_n2o-isotopes_2002",)},
 }
 """Bibtex keys of the sources which the original run used but did not record
 

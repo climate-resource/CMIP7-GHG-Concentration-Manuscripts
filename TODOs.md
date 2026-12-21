@@ -470,7 +470,7 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 - [ ] (ZN's own comment) Add the AGAGE calibration scale note to the other collect-observations sections that use AGAGE, or refer back to N_2O (`methods.tex:439` TODO)
 - [x] (Andy Menking) `discussion.tex:159-167`: the AGAGE vs NOAA N_2O scale difference is ~0.5 ppb or more,
       a large part of the latitudinal gradient and about the size of the seasonal cycle. The text currently says the difference is even smaller than for CH_4. Rewrite
-- [ ] (Luke Western) `discussion.tex:168-172`: calibration scale conversions are routine. Say they need to be applied (not developed), and replace the raw Hall et al. (2021) URL with a citation
+- [x] (Luke Western) `discussion.tex:168-172`: calibration scale conversions are routine. Say they need to be applied (not developed), and replace the raw Hall et al. (2021) URL with a citation (done)
 - [x] (Xin Lan) Mention that NOAA CO_2 moved to the WMO X2019 scale in 2021 (~0.2 ppm different from the data used for CMIP6/AR6), e.g. in the calibration scale paragraph. Done with no change: no need to mention this here.
 - [x] (Steve Montzka) Say how many NOAA and AGAGE sites are used for CH_4 (results). No change: can add a table in if requested by other co-authors or reviewers, no need to do anything now (the stations are shown in the maps).
 - [x] (David Etheridge) `results.tex:240` Huascarán record: also mention vertical gradient and local/regional sampling effects for a high-altitude core. No mention of this now: already implied by earlier sentences
@@ -497,33 +497,33 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 
 #### Citations to finalise (placeholders in the text)
 
-- [ ] `introduction.tex:3,6`: IPCC AR6 synthesis report and WG2 references (waiting on Malte's LaTeX entries)
-- [ ] `introduction.tex:15-17`: monitoring network, archive and satellite references from Malte
+- [x] `introduction.tex:3,6`: IPCC AR6 synthesis report and WG2 references (waiting on Malte's LaTeX entries)
+- [x] `introduction.tex:15-17`: monitoring network, archive and satellite references from Malte
       (also Francey et al. 1999 from Paul, a CSIRO citation (Xin) and the Mühle et al. 2025 archived air dataset (Luke))
-- [ ] `methods.tex:129`: Lan, Thoning and Dlugokencky NOAA trends (https://doi.org/10.15138/P8XG-AA10) and Western et al. 2025
-- [ ] `methods.tex:441`: O'Doherty et al. (2001) AGAGE pollution filtering
-- [ ] `methods.tex:744`: Rubino et al. (2013) (and `methods.tex:749` "[TODO check dash]")
-- [ ] `methods.tex:1441-1442`: Crippa et al. (2026) and superscript "th"
-- [ ] `discussion.tex:36`: Western et al. 2025 (ESSD)
-- [ ] `discussion.tex:171`: Hall et al. (2021)
-- [ ] `discussion.tex:195`: Western et al. Nat Geosci 2023 (and any references Johannes wants added there)
-- [ ] `conclusion.tex:2`: https://gmd.copernicus.org/articles/18/4399/2025/
-- [ ] Update the AGAGE reference in the generated tables to use the specific dataset reference
-- [ ] (Andy Menking) Add Sowers 2002 to the list of other N_2O sources (the only Ghosh 2023 compiled dataset missing from the list).
+- [x] `methods.tex:129`: Lan, Thoning and Dlugokencky NOAA trends (https://doi.org/10.15138/P8XG-AA10) and Western et al. 2025
+- [x] `methods.tex:441`: O'Doherty et al. (2001) AGAGE pollution filtering
+- [x] `methods.tex:744`: Rubino et al. (2013) (and `methods.tex:749` "[TODO check dash]")
+- [x] `methods.tex:1441-1442`: Crippa et al. (2026) and superscript "th"
+- [x] `discussion.tex:36`: Western et al. 2025 (ESSD)
+- [x] `discussion.tex:171`: Hall et al. (2021)
+- [x] `discussion.tex:195`: Western et al. Nat Geosci 2023 (and any references Johannes wants added there)
+- [x] `conclusion.tex:2`: https://gmd.copernicus.org/articles/18/4399/2025/
+- [x] Update the AGAGE reference in the generated tables to use the specific dataset reference
+- [x] (Andy Menking) Add Sowers 2002 to the list of other N_2O sources (the only Ghosh 2023 compiled dataset missing from the list).
       Sowers, T., A. Rodebaugh, N. Yoshida, and S. Toyoda (2002), Extending records of the isotopic composition of atmospheric N2O back to 1800 AD from air trapped in snow at the South Pole and the Greenland Ice Sheet Project II ice core, Global Biogeochemical Cycles, 16(4), 10, doi:10.1029/2002gb001911.
 
 #### Other leftover TODOs in the tex
 
 - [x] `methods.tex:152`: get David Etheridge to check the ice core/firn air paragraph in the general approach. Skip this: can be done during revisions etc.
-- [ ] `methods.tex:460`: apply the figure caption fix to all other figure captions
-- [ ] `methods.tex:904`: "timeseries" vs "time series", make consistent
+- [x] `methods.tex:460`: apply the figure caption fix to all other figure captions Done: "is representative of the area-weighted mean" in all six captions
+- [x] `methods.tex:904`: "timeseries" vs "time series", make consistent Done: "time series" throughout the text (comments left)
 - [ ] `methods.tex:1187`: add AGAGE CF_4, C_2F_6 and C_3F_8 data as comparison datasets (Jens) (Add all AGAGE global-, hemispheric-mean yearly/monthly data we can get as comparison datasets)
-- [ ] `methods.tex:1241`: check whether the gap-fill fit used a constant
+- [x] `methods.tex:1241`: check whether the gap-fill fit used a constant Done: no constant (the fit is to (value - pre-industrial) / (2 x increase), so only a and b are rescaled), equation unchanged
 - [ ] `methods.tex:1325`: add AGAGE cC_4F_8 as a comparison and note whether CFC-12-like processing is possible in future (Jens)
-- [ ] `methods.tex:1429`: figure reference style ("Fig. 5f" vs "Fig. 5f)") (Elise also flagged this)
+- [x] `methods.tex:1429`: figure reference style ("Fig. 5f" vs "Fig. 5f)") (Elise also flagged this) Done: "Fig. 5f" without the panel bracket throughout (Copernicus panel labels are (a) in figures and "Fig." in running text)
 - [x] `methods.tex:1432`: capitalisation of "global annual mean" (see typos above)
-- [ ] `methods.tex:1553`: check whether AR6 is defined before first use
-- [ ] `output-requirements.tex:38-41`: move the piControl 1850 repetition note to the right place (table only if reviewers ask)
+- [x] `methods.tex:1553`: check whether AR6 is defined before first use Done: it wasn't, now defined (with IPCC) at first use in the introduction
+- [x] `output-requirements.tex:38-41`: move the piControl 1850 repetition note to the right place (table only if reviewers ask) Done: comment now sits after the piControl requirement sentence (the manuscript doesn't otherwise discuss repeating 1850)
 
 #### Manuscript structure
 
