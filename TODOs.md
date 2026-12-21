@@ -517,9 +517,9 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 - [x] `methods.tex:152`: get David Etheridge to check the ice core/firn air paragraph in the general approach. Skip this: can be done during revisions etc.
 - [x] `methods.tex:460`: apply the figure caption fix to all other figure captions Done: "is representative of the area-weighted mean" in all six captions
 - [x] `methods.tex:904`: "timeseries" vs "time series", make consistent Done: "time series" throughout the text (comments left)
-- [ ] `methods.tex:1187`: add AGAGE CF_4, C_2F_6 and C_3F_8 data as comparison datasets (Jens) (Add all AGAGE global-, hemispheric-mean yearly/monthly data we can get as comparison datasets)
+- [x] `methods.tex:1187`: add AGAGE CF_4, C_2F_6 and C_3F_8 data as comparison datasets (Jens) (Add all AGAGE global-, hemispheric-mean yearly/monthly data we can get as comparison datasets)
 - [x] `methods.tex:1241`: check whether the gap-fill fit used a constant Done: no constant (the fit is to (value - pre-industrial) / (2 x increase), so only a and b are rescaled), equation unchanged
-- [ ] `methods.tex:1325`: add AGAGE cC_4F_8 as a comparison and note whether CFC-12-like processing is possible in future (Jens)
+- [x] `methods.tex:1325`: add AGAGE cC_4F_8 as a comparison and note whether CFC-12-like processing is possible in future (Jens)
 - [x] `methods.tex:1429`: figure reference style ("Fig. 5f" vs "Fig. 5f)") (Elise also flagged this) Done: "Fig. 5f" without the panel bracket throughout (Copernicus panel labels are (a) in figures and "Fig." in running text)
 - [x] `methods.tex:1432`: capitalisation of "global annual mean" (see typos above)
 - [x] `methods.tex:1553`: check whether AR6 is defined before first use Done: it wasn't, now defined (with IPCC) at first use in the introduction

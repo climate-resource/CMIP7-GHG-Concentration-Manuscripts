@@ -36,11 +36,13 @@ from local.historical_ghg_forcing_for_cmip7.cfc12_like_methods_figure import (
     supplement_replaces_obs_network,
 )
 from local.historical_ghg_forcing_for_cmip7.comparison_data import (
+    AGAGE_SPECIES,
     MAUNA_LOA_LATITUDE,
     RADIATIVE_EFFICIENCIES,
     TIME_COLUMN,
     VALUE_COLUMN,
     ComparisonTimeseries,
+    get_agage_comparisons,
     get_cmip6_comparisons,
     get_igcc_comparison,
     get_noaa_comparisons,
@@ -1468,6 +1470,118 @@ def get_diff_from_igcc(
     )
 
     return (ours - igcc).dropna().loc[start:]
+
+
+AGAGE_SPIN_UP_YEARS = 2
+"""Number of years at the start of each AGAGE 12-box record which we leave out
+
+The first year or two look like the start of AGAGE's model run,
+rather than real differences
+(e.g. AGAGE's CH4 is 34 ppb below ours in its first year, 1986,
+then in line with the rest of the record from 1987,
+while NOAA's global-mean is close to AGAGE's from 1988).
+"""
+
+SPECIES_BY_SPECIES_AGAGE_GASES = tuple(
+    gas
+    for gas in (*CFC12_LIKE_GASES, *C4F10_LIKE_GASES)
+    # CFC-12 has its own section in the results
+    if gas in AGAGE_SPECIES and gas != "cfc12"
+)
+"""Gases discussed in the species by species results which AGAGE's release has"""
+
+
+def get_diff_from_agage(gas: str, *, bundle_dir: Path) -> pd.Series[float]:
+    """
+    Get the difference between our global-, annual-mean and AGAGE's
+
+    AGAGE's first [AGAGE_SPIN_UP_YEARS][] years are left out.
+
+    Parameters
+    ----------
+    gas
+        Gas of interest
+
+    bundle_dir
+        Directory in which to keep the original run's bundle
+
+    Returns
+    -------
+    :
+        Difference, by year, in our units
+    """
+    ours = get_output(gas, bundle_dir=bundle_dir)[1].to_series()
+    (agage_comparison,) = get_agage_comparisons(gas, "yr")
+    agage = comparison_to_series(
+        agage_comparison, get_units(gas, bundle_dir=bundle_dir), yearly=True
+    ).dropna()
+    agage = agage.loc[agage.index.min() + AGAGE_SPIN_UP_YEARS :]
+
+    return (ours - agage).dropna()
+
+
+def get_max_abs_diff_from_agage(
+    gas: str, start: int | None = None, *, bundle_dir: Path
+) -> pint.Quantity:
+    """
+    Get the max absolute difference between our global-, annual-mean and AGAGE's
+
+    AGAGE's first [AGAGE_SPIN_UP_YEARS][] years are left out
+    (see [get_diff_from_agage][]).
+
+    Parameters
+    ----------
+    gas
+        Gas of interest
+
+    start
+        First year to consider
+
+        If `None`, all the years both cover.
+
+    bundle_dir
+        Directory in which to keep the original run's bundle
+
+    Returns
+    -------
+    :
+        Max absolute difference, in our units
+    """
+    return max_abs(
+        get_diff_from_agage(gas, bundle_dir=bundle_dir).loc[start:],
+        get_units(gas, bundle_dir=bundle_dir),
+    )
+
+
+def get_species_by_species_max_abs_diff_from_agage_radiative_effect(
+    *, bundle_dir: Path
+) -> pint.Quantity:
+    """
+    Get the largest approx. radiative effect of the difference from AGAGE
+
+    Over [SPECIES_BY_SPECIES_AGAGE_GASES][],
+    of the max absolute difference between our global-, annual-mean and AGAGE's.
+
+    Parameters
+    ----------
+    bundle_dir
+        Directory in which to keep the original run's bundle
+
+    Returns
+    -------
+    :
+        Largest approx. radiative effect of the difference from AGAGE
+    """
+    return max(
+        get_radiative_effect(
+            gas,
+            max_abs(
+                get_diff_from_agage(gas, bundle_dir=bundle_dir),
+                get_units(gas, bundle_dir=bundle_dir),
+            ),
+        ).to("W / m^2")
+        for gas in SPECIES_BY_SPECIES_AGAGE_GASES
+    )
 
 
 def get_noaa_global_mean_start_year(gas: str) -> int:
@@ -3824,6 +3938,21 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
         "mean abs difference from NOAA global-mean monthly",
     )
     add(
+        "ch4-diff-from-agage-mean",
+        lambda: mean_abs(
+            get_diff_from_agage("ch4", bundle_dir=bundle_dir),
+            get_units("ch4", bundle_dir=bundle_dir),
+        ),
+        "mean abs difference from AGAGE's global-, annual-mean",
+    )
+    add(
+        "ch4-diff-from-agage-start",
+        lambda: Q(
+            int(get_diff_from_agage("ch4", bundle_dir=bundle_dir).index.min()), "yr"
+        ),
+        "first year of the comparison with AGAGE's global-, annual-mean",
+    )
+    add(
         "ch4-diff-from-igcc-noaa-era-mean",
         partial(get_mean_abs_diff_from_igcc_noaa_era, "ch4", bundle_dir=bundle_dir),
         "mean abs difference from IGCC global-, annual-mean, "
@@ -3907,6 +4036,24 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             f"mean of ({network}'s area-weighted global-, annual-mean "
             "minus ours) over the years both networks cover (signed)",
         )
+
+    def agage_12_box_minus_ours_network_years() -> pd.Series[float]:
+        # Over the same years as the network comparison above
+        diff = -get_diff_from_agage("cfc12", bundle_dir=bundle_dir)
+        return diff.loc[diff.index.isin(network_global_means().index)]
+
+    add(
+        "cfc12-agage-12-box-global-mean-minus-ours-mean",
+        lambda: Q(float(agage_12_box_minus_ours_network_years().mean()), cfc12_units),
+        "mean of (AGAGE's 12-box model global-, annual-mean minus ours) "
+        "over the years the network comparison covers (signed)",
+    )
+    add(
+        "cfc12-agage-12-box-global-mean-minus-ours-min",
+        lambda: Q(float(agage_12_box_minus_ours_network_years().min()), cfc12_units),
+        "smallest (AGAGE's 12-box model global-, annual-mean minus ours) "
+        "over the years the network comparison covers (signed)",
+    )
 
     add(
         "cfc12-agage-noaa-global-mean-diff-mean-abs",
@@ -4034,5 +4181,32 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             "approx. radiative effect of the max abs difference from IGCC "
             "global-, annual-mean",
         )
+
+    n2o_agage_close_start = 1990
+    add(
+        "n2o-diff-from-agage",
+        partial(get_max_abs_diff_from_agage, "n2o", bundle_dir=bundle_dir),
+        "max abs difference from AGAGE's global-, annual-mean",
+    )
+    add(
+        f"n2o-diff-from-agage-{n2o_agage_close_start}-on",
+        partial(
+            get_max_abs_diff_from_agage,
+            "n2o",
+            n2o_agage_close_start,
+            bundle_dir=bundle_dir,
+        ),
+        f"max abs difference from AGAGE's global-, annual-mean "
+        f"from {n2o_agage_close_start} onwards",
+    )
+    add(
+        "species-by-species-max-abs-diff-from-agage-radiative-effect",
+        partial(
+            get_species_by_species_max_abs_diff_from_agage_radiative_effect,
+            bundle_dir=bundle_dir,
+        ),
+        "largest approx. radiative effect of the max abs difference "
+        "from AGAGE's global-, annual-mean, over the species by species gases",
+    )
 
     return tuple(res)

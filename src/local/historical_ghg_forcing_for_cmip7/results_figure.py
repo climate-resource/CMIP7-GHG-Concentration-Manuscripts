@@ -55,12 +55,14 @@ from local.historical_ghg_forcing_for_cmip7.co2_methods_figure import (
     get_co2_all_data_with_bins,
 )
 from local.historical_ghg_forcing_for_cmip7.comparison_data import (
+    AGAGE_SPECIES,
     IGCC_COLUMNS,
     LATITUDE_COLUMN,
     NOAA_TRENDS_UNITS,
     TIME_COLUMN,
     VALUE_COLUMN,
     ComparisonTimeseries,
+    get_agage_comparisons,
     get_ch4_ice_core_comparisons,
     get_cmip6_comparisons,
     get_igcc_comparison,
@@ -191,10 +193,40 @@ Much bigger than the observation network's markers, and outlined,
 so they stand out from it even where they are the same colour.
 """
 
+COMPARISON_LINE_MARKER_SIZE = 3.5
+"""Size, in points, of the markers of global-mean datasets drawn with markers
+
+E.g. AGAGE's records.
+At least twice the size of the dots of a dotted line of width [OTHER_LINE_WIDTH][],
+so the individual values can be seen.
+"""
+
+CROWDED_SEGMENT_POINTS = 100
+"""Number of points above which a piece of the time axis counts as crowded
+
+In crowded pieces, global-mean datasets drawn with markers get smaller markers,
+otherwise they hide everything drawn underneath them.
+E.g. 20 years of monthly values (240 points) is crowded,
+three years of monthly values (36 points) or 23 years of annual values is not.
+"""
+
+COMPARISON_LINE_MARKER_SIZE_CROWDED = 2.0
+"""Size, in points, of the markers of global-mean datasets in crowded pieces
+
+See [CROWDED_SEGMENT_POINTS][].
+"""
+
+COMPARISON_LINE_MARKER_EDGE_WIDTH_CROWDED = 0.4
+"""Line width, in points, of the markers of global-mean datasets in crowded pieces
+
+See [CROWDED_SEGMENT_POINTS][].
+"""
+
 DIFFERENCE_COLOUR = OKABE_ITO["black"]
 """Colour to draw the difference from CMIP6 in"""
 
 ZORDERS = {
+    "marker-comparison": 0.5,
     "context": 1.0,
     "output-at-latitude": 2.0,
     "output": 3.0,
@@ -206,6 +238,9 @@ ZORDERS = {
 The global-mean comparisons (e.g. CMIP6) are drawn over our output:
 they are thin dashed lines, so they can be seen on top of our thick ones,
 but our thick lines would hide them completely where the two agree.
+The global-mean comparisons drawn with markers (e.g. AGAGE) go behind everything else,
+including the observation network,
+otherwise their markers hide whatever is drawn underneath them.
 """
 
 TITLES = {
@@ -779,6 +814,74 @@ def plot_line_in_segments(
     return line
 
 
+def plot_markers_in_segments(
+    pdf: pd.DataFrame,
+    axes: Sequence[matplotlib.axes.Axes],
+    segments: Sequence[tuple[float, float]],
+    marker: str,
+    colour: str,
+) -> matplotlib.lines.Line2D:
+    """
+    Plot a global-mean dataset as markers on every piece of a broken time axis
+
+    Pieces with more than [CROWDED_SEGMENT_POINTS][] points get smaller markers
+    (see [COMPARISON_LINE_MARKER_SIZE_CROWDED][]).
+
+    Parameters
+    ----------
+    pdf
+        Data, with a [TIME_COLUMN][] and a [VALUE_COLUMN][]
+
+    axes
+        Axes of each piece of the time axis
+
+    segments
+        Each piece of the time axis, as (start, end)
+
+    marker
+        Marker to use
+
+    colour
+        Colour to draw the markers in
+
+    Returns
+    -------
+    :
+        Legend handle, with the full-size marker
+    """
+    for ax, segment in zip(axes, segments):
+        in_seg = pdf[in_segment(pdf[TIME_COLUMN], segment)]
+        crowded = len(in_seg) > CROWDED_SEGMENT_POINTS
+        ax.plot(
+            in_seg[TIME_COLUMN],
+            in_seg[VALUE_COLUMN],
+            linestyle="none",
+            marker=marker,
+            color=colour,
+            markersize=(
+                COMPARISON_LINE_MARKER_SIZE_CROWDED
+                if crowded
+                else COMPARISON_LINE_MARKER_SIZE
+            ),
+            markeredgewidth=(
+                COMPARISON_LINE_MARKER_EDGE_WIDTH_CROWDED
+                if crowded
+                else OTHER_LINE_WIDTH
+            ),
+            zorder=ZORDERS["marker-comparison"],
+        )
+
+    return matplotlib.lines.Line2D(
+        [],
+        [],
+        linestyle="none",
+        marker=marker,
+        color=colour,
+        markersize=COMPARISON_LINE_MARKER_SIZE,
+        markeredgewidth=OTHER_LINE_WIDTH,
+    )
+
+
 def plot_comparisons(
     comparisons: Iterable[ComparisonTimeseries],
     axes: Sequence[matplotlib.axes.Axes],
@@ -903,15 +1006,21 @@ def plot_comparisons(
                 if comparison.colour is not None
                 else REGION_COLOURS[comparison.region]
             )
-            handle = plot_line_in_segments(
-                pdf,
-                axes,
-                segments,
-                color=colour,
-                linestyle=comparison.linestyle,
-                linewidth=OTHER_LINE_WIDTH,
-                zorder=ZORDERS["global-mean-comparison"],
-            )
+            if comparison.line_marker is None:
+                handle = plot_line_in_segments(
+                    pdf,
+                    axes,
+                    segments,
+                    color=colour,
+                    linestyle=comparison.linestyle,
+                    linewidth=OTHER_LINE_WIDTH,
+                    zorder=ZORDERS["global-mean-comparison"],
+                )
+            else:
+                handle = plot_markers_in_segments(
+                    pdf, axes, segments, marker=comparison.line_marker, colour=colour
+                )
+
             legend.add(comparison.label, handle, group=comparison.legend_group)
 
     return plotted
@@ -1723,6 +1832,10 @@ def get_comparisons(
         # so it gets the records with their seasonal cycle removed
         yearly_other.extend(get_noaa_comparisons(gas, deseasonalised=True))
         monthly_other.extend(get_noaa_comparisons(gas, deseasonalised=False))
+
+    if gas in AGAGE_SPECIES:
+        yearly_other.extend(get_agage_comparisons(gas, "yr"))
+        monthly_other.extend(get_agage_comparisons(gas, "mon"))
 
     if gas in IGCC_COLUMNS:
         # Annual-means only, so not in the monthly panel

@@ -161,7 +161,12 @@ Atmospheric methane has exhibited a clear seasonal cycle in both hemispheres and
 throughout the measurement record (Fig.~\ref{fig:results-ch4}).
 
 The output dataset approximately agrees with NOAA's global-mean monthly and trend time series \citep{lan_ch4-n2o-sf6-trends_2026}
+and AGAGE's global-mean time series \citep{western_agage-global_2025}
 % value-check: {"tag": "ch4-monthly-diff-from-noaa", "unit": "ppb", "upper": 15, "lower": 5}
+% AGAGE comparison from 1988, leaving out AGAGE's first two years, which look like the start of its model run
+% (its 1986 value is 34 ppb below ours, and in 1986 the only site in the release's CH4 input file is Cape Grim).
+% value-check: {"tag": "ch4-diff-from-agage-start", "unit": "yr", "upper": 1988, "lower": 1988}
+% value-check: {"tag": "ch4-diff-from-agage-mean", "unit": "ppb", "upper": 12.5, "lower": 7.5}
 but is approximately 10~ppb higher.
 % value-check: {"tag": "ch4-noaa-global-mean-start", "unit": "yr", "upper": 1983, "lower": 1983}
 % value-check: {"tag": "ch4-diff-from-igcc-noaa-era-mean", "unit": "ppb", "upper": 12.5, "lower": 7.5}
@@ -199,36 +204,33 @@ but is generally approximately 15~ppb higher.
 % % (https://gml.noaa.gov/publications/annual_meetings/2011/slides/70-110415-A.pdf), so we don't say it.
 % rather only atmospheric samples from between approximately 71\textdegree N and 47\textdegree S \citep{blake_uci-network-readme_2010}.
 
-The difference from the NOAA dataset is not completely unexpected.
-While the NOAA dataset is not totally independent of our dataset (NOAA's network is used as an input),
-our dataset also includes the AGAGE \citep{prinn_ale-gage-agage_2000,prinn_agage_2018} network data as an input
-and we would thus expect differences (and similar differences appear in the CMIP6 dataset too).
-The difference from the IGCC data is more interesting, given that IGCC also uses both NOAA and AGAGE as input.
-% TODO: get AGAGE published global-mean estimates (link is in here somewhere I hope, otherwise I'll have to go looking through comments again).
-% Then re-write this.
-% I think the story will basically be:
-% - NOAA global-mean is what it is
-% - AGAGE global-mean is close to NOAA
-% - we are processing raw station data and getting a different answer, so this step is where differences are coming from
-% - see discussion for further reflections on the importance of this processing step and creating a closer link with the obs networks (this line should line up better with current discussion than what is in this paragraph right now)
-% value-check: {"tag": "ch4-igcc-diff-from-noaa", "unit": "ppb", "upper": 3, "lower": 0}
-The IGCC data is, in the annual-mean, very close to the NOAA data (within 3~ppb).
-% We may need to add explanations like this, but haven't done so now as it might just make things more confusing:
-% "This is because IGCC is based on the global-means published by NOAA and AGAGE
-% (merged in AR6 up to 2018, averaged from 2019), which agree closely,
-% whereas we derive our global-mean from the station data ourselves."
-% (2019-2022, AGAGE is 0.2-1.6 ppb below NOAA, inferred from IGCC's average, not checked against AGAGE's own file.)
-% Given that the NOAA and AGAGE scales are negligible in their differences, we rule out scale as the source of this difference.
-This difference likely reflects a difference in how global-means are calculated from the sparse observation network
-(which means that our global-mean notably differs from NOAA's,
-while IGCC's inclusion of AGAGE data does not have such a strong effect).
-This is an area for further investigation
-and may indicate that the method to go from raw observations to an estimate of the global-mean
-is a key source of uncertainty between datasets (Sect.~\ref{sec:discussion}).
-Examining the differences from the UCI and NOAA data suggests
-that our (and the CMIP6 dataset's) seasonal cycle may be slightly too strong.
-This could be addressed by introducing a more sophisticated handling of CH_4's seasonal cycle,
-rather than the simple relative seasonality approach we have used (Sect.~\ref{sec:discussion}).
+Our output dataset uses both NOAA \citep{lan_ch4-flask_2024,thoning_ch4-in-situ_2024}
+and AGAGE \citep{prinn_ale-gage-agage_2000,prinn_agage_2018} network data.
+IGCC uses the networks' published global means whereas we start from the station data.
+As a result, the difference in the outputs is most likely due to differences in how we process the network data, rather than the inputs themselves.
+This reinforces the importance of choices between raw observations and estimates of the global mean.
+Two choices that may explain the difference are our handling of sites near anthropogenic sources and spatial interpolation.
+We include all observation sites when calculating our global mean,
+% Checked 2026-12-22:
+% - NOAA: "globally-averaged, monthly mean atmospheric methane abundance determined from marine surface sites"
+%   (https://gml.noaa.gov/ccgg/trends_ch4/). The general method page
+%   (https://gml.noaa.gov/ccgg/about/global_means.html) says only marine boundary layer sites are used,
+%   with sites at altitude and sites close to sources and sinks excluded
+%   ("it is not clear how to properly weight continental sites in a global average").
+%   The CH4 list of marine boundary layer sites isn't published on those pages.
+% - AGAGE: the CH4 input file of the 12-box model release (20260814) only has Mace Head, Trinidad Head,
+%   Ragged Point, Cape Matatula (Samoa) and Cape Grim, using AGAGE's pollution-filtered (baseline) monthly means
+%   (for the filtering, see O'Doherty et al., 2001).
+% - Ours: every NOAA surface flask and in situ site and every AGAGE site,
+%   including continental sites near strong sources, which sit well above our band values in 2015-2022
+%   (SGP +66 ppb, BKT +46, HUN +38, TAP/AMY +32, HPB +28).
+unlike the NOAA and AGAGE global-means, which only use `baseline' sites away from strong local signals.
+This may explain our higher global-mean and different seasonal cycle.
+The best choice here is subjective and requires further discussion between the modelling teams that use these forcings and the forcings providers (see also Sect.~\ref{ssec:discussion-bridge}).
+The second choice is spatial interpolation.
+As discussed in Sect.~\ref{sssec:results-equivalence-datasets-species-by-species},
+our simple spatial interpolation does not capture non-linear latitudinal gradients,
+which may also be contributing to the differences observed here.
 
 The output dataset also approximately matches the ice core data compiled by \citet{lamantia_tropical-ch4_2026}
 \citep[which also includes the records of][]{mitchell_ch4-constraints_2013,rubino_law-dome-records_2019,rhodes_neem-ch4_2013}.
@@ -261,7 +263,6 @@ Hence we suspect the driver of changes are because of small variations that have
 It could also be due to the use of updated input ice core data,
 relative to what was available when \citet{meinshausen_historical-ghgs_2017} was produced.
 
-% TODO: add AGAGE comparison timeseries here then refer to it in text
 \begin{figure}[tp]
 \includegraphics[width=12cm]{@ch4-results-figure@}
 \caption{
@@ -287,7 +288,13 @@ relative to what was available when \citet{meinshausen_historical-ghgs_2017} was
 Atmospheric N_2O concentrations continue to increase (Fig.~\ref{fig:results-n2o}).
 % value-check: {"tag": "n2o-monthly-diff-from-noaa", "unit": "ppb", "upper": 0.6, "lower": 0}
 % value-check: {"tag": "n2o-trend-diff-from-noaa", "unit": "ppb", "upper": 0.6, "lower": 0}
-The output dataset matches NOAA's global-mean monthly and trend time series \citep{lan_ch4-n2o-sf6-trends_2026} to within approximately 0.5~ppb.
+The output dataset matches NOAA's global-mean monthly and trend time series \citep{lan_ch4-n2o-sf6-trends_2026} to within approximately 0.5~ppb
+% AGAGE's first two years (1978 and 1979) are left out, they look like the start of AGAGE's model run.
+% Ours - AGAGE is positive in the 1980s (largest 1.04 ppb in 1981)
+% and consistently 0.4-0.6 ppb negative from the mid-1990s (checked 2026-12-22).
+% value-check: {"tag": "n2o-diff-from-agage", "unit": "ppb", "upper": 1.1, "lower": 0.9}
+% value-check: {"tag": "n2o-diff-from-agage-1990-on", "unit": "ppb", "upper": 0.65, "lower": 0.55}
+and AGAGE's global-mean \citep{western_agage-global_2025} to within approximately 1~ppb.
 % value-check: {"tag": "n2o-noaa-global-mean-start", "unit": "yr", "upper": 2001, "lower": 2001}
 % value-check: {"tag": "n2o-diff-from-igcc-noaa-era", "unit": "ppb", "upper": 0.5, "lower": 0}
 A similar difference (less than 0.5~ppb from 2001 onwards)
@@ -309,9 +316,8 @@ so these differences are largely explained by the same reasoning as our differen
 The agreement over the period that the NOAA and AGAGE data covers
 is unsurprising given that the IGCC time series is also based on NOAA and AGAGE data.
 % (for N_2O, IGCC uses the average of NOAA's and AGAGE's global-means).
-While the NOAA dataset is not totally independent of our dataset (NOAA's network is used as an input),
-our dataset also includes AGAGE \citep{prinn_ale-gage-agage_2000,prinn_agage_2018} data
-so the close agreement a) provides confidence that the data processing and statistical modelling we have performed are not introducing artefacts in the outputs,
+While the NOAA and AGAGE datasets are not totally independent of our dataset (both are used as an input),
+the close agreement a) provides confidence that the data processing and statistical modelling we have performed are not introducing artefacts in the outputs,
 b) suggests that the method we have used allows us to reproduce the key spatial and temporal features of atmospheric N_2O concentrations
 and c) that the resulting values are reasonable.
 
@@ -367,6 +373,14 @@ The output is a middle-ground between the NOAA \citep{dutton_hats-cfc12_2022} an
 % Roughly the same difference appears in Table 1-1 of WMO 2022,
 % see https://csl.noaa.gov/assessments/ozone/2022/downloads/Chapter1_2022OzoneAssessment.pdf
 which differ by approximately 2.5~ppt on average.
+% % The network global-means above are our own area-weighted means of the latitude--longitude bins that contain observations.
+% % The AGAGE values in the figure are instead AGAGE's own 12-box model global-mean, hence this note.
+% % Same years as the network comparison above, leaving out AGAGE's first two years (not in those years anyway).
+% % value-check: {"tag": "cfc12-agage-12-box-global-mean-minus-ours-mean", "unit": "ppt", "upper": 1.5, "lower": 1.0}
+% % value-check: {"tag": "cfc12-agage-12-box-global-mean-minus-ours-min", "unit": "ppt", "lower": 0}
+% The same holds for AGAGE's own global-mean estimate from its 12-box model \citep{western_agage-global_2025},
+% shown in Fig.~\ref{fig:results-cfc12}:
+from 1994 onwards, our output is below it in every year, by approximately 1.3~ppt on average.
 % Possible alternative wording (if used, also restore the 1994 start and the 0.5% in the text):
 % On average from 1994 onwards, the output lies between the global-means
 % of the NOAA \citep{dutton_hats-cfc12_2022} and AGAGE \citep{prinn_ale-gage-agage_2000,prinn_agage_2018} networks
@@ -431,7 +445,6 @@ CFC-12-eq approximates the equivalent effect of all ozone-depleting substances i
 and HFC-134a-eq approximates the equivalent effect of all other fluorinated gases included in our datasets.
 The results for CFC-11-eq, which captures the effect of all the gases in these two except CFC-12,
 are in Fig.~\ref{fig:results-cfc11eq}.
-For species by species comparisons, please see Appendix~\ref{app:results-figures}.
 
 \subsubsection{CFC-12-eq}
 \label{sssec:results-equivalence-datasets-cfc12eq}
@@ -546,3 +559,37 @@ and the radiative efficiencies used in the calculation of the equivalent concent
 }
 \label{fig:results-hfc134aeq}
 \end{figure}
+
+\subsubsection{Species by species}
+\label{sssec:results-equivalence-datasets-species-by-species}
+
+% Over the gases in the appendix which AGAGE's release has (i.e. excluding CFC-12, which is discussed above),
+% leaving out AGAGE's first two years (the start of its model run; including them gives the same maximum).
+% Largest is HFC-134a (0.0009 W/m2, in 2022), then CFC-11 (0.0007), CFC-113 (0.0006) and CH2Cl2 (0.0004),
+% most are below 0.0001 W/m2 (checked 2026-12-22).
+% value-check: {"tag": "species-by-species-max-abs-diff-from-agage-radiative-effect", "unit": "W/m^2", "lower": 0.0005, "upper": 0.001}
+Our results for all of these species agree with AGAGE's global-mean \citep{western_agage-global_2025} to within 0.001~W/m2.
+There are more notable differences in concentration and relative values.
+These could be addressed in multiple ways,
+with one option being to create a more direct link between the observation networks and forcings production (Sect.~\ref{ssec:discussion-bridge}).
+
+The differences in CH_2Cl_2 (Fig.~\ref{fig:results-ch2cl2}) are worth considering more closely,
+because they illustrate where our current method can produce unrealistic results.
+CH_2Cl_2 has a strong latitudinal gradient.
+However, in the southern tropics, there are relatively few observations.
+With our method, these cells are filled by spatial interpolation between the available southern and northern hemisphere sites
+as part of the observation interpolation step (Sect.~\ref{ssec:methods-general-approach}).
+The resulting interpolated values in a given latitudinal band (at longitudes that don't have observations)
+are much higher than the observed values.
+The underlying cause is that the interpolation is implicitly assuming a linear latitudinal gradient,
+when the real world gradient is non-linear.
+The reason that this issue does not arise to the same extent for all gases
+is that their latitudinal gradient is either more linear across the earth's surface
+or there are more observations in the southern tropics.
+In addition to the latitudinal gradient differences,
+there are also differences in the global-mean.
+The interpolated observation network for this gas only starts in 2014 (Table~\ref{tab:cfc12-like-per-gas})
+so we interpolated the global-mean before 2014 based on an assumed pre-industrial value and a smooth, monotonic interpolating function.
+In contrast, the AGAGE data shows a decline from 1995 to 2000, then an accelerating rise from about 2010 (Fig.~\ref{fig:results-ch2cl2}e, f).
+
+Full results for each individual species can be found in Appendix~\ref{app:results-figures}.

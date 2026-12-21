@@ -18,12 +18,15 @@ whether its data has a latitude column.
 from __future__ import annotations
 
 import dataclasses
+import io
 import urllib.request
+import zipfile
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 
 import numpy as np
+import numpy.typing as npt
 import openscm_units
 import pandas as pd
 import pint
@@ -96,6 +99,13 @@ class ComparisonTimeseries:
 
     linestyle: str = "-"
     """Line style to draw a global-mean dataset in"""
+
+    line_marker: str | None = None
+    """
+    Marker to draw a global-mean dataset with, instead of a line
+
+    If `None`, the dataset is drawn as a line.
+    """
 
     alpha: float = 1.0
     """
@@ -1016,3 +1026,263 @@ def get_igcc_comparison(gas: str) -> ComparisonTimeseries:
         linestyle="-.",
         notes=("1750 value (AR6 pre-industrial reference) not shown",),
     )
+
+
+AGAGE_RELEASE_RECORD = "21924959"
+"""Zenodo record of the AGAGE 12-box model release we compare against
+
+Version 20260814 of Western et al. (2025), https://doi.org/10.5194/essd-17-6557-2025
+(data DOI https://doi.org/10.5281/zenodo.21924959,
+all versions https://doi.org/10.5281/zenodo.15372480).
+"""
+
+AGAGE_RELEASE_URL = (
+    f"https://zenodo.org/api/records/{AGAGE_RELEASE_RECORD}"
+    "/files/agage_release_20260814.zip/content"
+)
+"""Where to download the AGAGE 12-box model release from"""
+
+AGAGE_RELEASE_FILE = (
+    DATA_RAW_DIR / "comparison-data" / "agage-12-box" / "agage_release_20260814.zip"
+)
+"""Where we keep our copy of the AGAGE 12-box model release
+
+Ignored by git, because the Zenodo record is versioned,
+so we can always download exactly the same file again.
+"""
+
+AGAGE_SPECIES = {
+    "c2f6": "C2F6",
+    "c3f8": "C3F8",
+    "cc4f8": "C4F8",
+    "ccl4": "CCl4",
+    "cf4": "CF4",
+    "cfc11": "CFC-11",
+    "cfc113": "CFC-113",
+    "cfc114": "CFC-114",
+    "cfc115": "CFC-115",
+    "cfc12": "CFC-12",
+    "ch2cl2": "CH2Cl2",
+    "ch3br": "CH3Br",
+    "ch3ccl3": "CH3CCl3",
+    "ch3cl": "CH3Cl",
+    "ch4": "CH4",
+    "chcl3": "CHCl3",
+    "halon1211": "H-1211",
+    "halon1301": "H-1301",
+    "halon2402": "H-2402",
+    "hcfc141b": "HCFC-141b",
+    "hcfc142b": "HCFC-142b",
+    "hcfc22": "HCFC-22",
+    "hfc125": "HFC-125",
+    "hfc134a": "HFC-134a",
+    "hfc143a": "HFC-143a",
+    "hfc152a": "HFC-152a",
+    "hfc227ea": "HFC-227ea",
+    "hfc23": "HFC-23",
+    "hfc236fa": "HFC-236fa",
+    "hfc245fa": "HFC-245fa",
+    "hfc32": "HFC-32",
+    "hfc365mfc": "HFC-365mfc",
+    "hfc4310mee": "HFC-4310mee",
+    "n2o": "N2O",
+    "nf3": "NF3",
+    "sf6": "SF6",
+    "so2f2": "SO2F2",
+}
+"""Name of each of our gases in the AGAGE 12-box model release
+
+Only the gases which are in both our dataset and the release.
+The release has no CO2, no PFCs heavier than c-C4F8 and no equivalent species.
+AGAGE's public CFC-113 and CFC-114 data stop at the end of 2017
+because of increasing interference from CFC-113a and CFC-114a respectively
+(see the methods), so their records in the release stop then too.
+"""
+
+AGAGE_SURFACE_BOXES = {
+    "Northern hemisphere": (0, 1),
+    "Southern hemisphere": (2, 3),
+}
+"""The 12-box model's surface boxes (1000-500 hPa) which make up each hemisphere
+
+The surface boxes are 90-30N, 30-0N, 0-30S and 30-90S (boxes 0 to 3).
+Each covers the same area (sin 30 deg = 1/2, so the 30 deg line halves each hemisphere),
+so a hemisphere's mean is the plain mean of its two boxes
+and the global-mean is the plain mean of all four.
+This is also how AGAGE calculate their global-mean:
+the release's global annual mean equals the annual-mean of the plain mean
+of the four surface boxes' monthly values exactly
+(checked 2026-12-21 for CH4, N2O, CFC-12 and CH2Cl2).
+"""
+
+AGAGE_REGION_LABELS = {
+    "Global": "global-mean",
+    "Northern hemisphere": "N. hemisphere",
+    "Southern hemisphere": "S. hemisphere",
+}
+"""How AGAGE's records of each region are labelled in the legend
+
+The hemispheres are abbreviated because, written out in full,
+they run off the edge of CH4's legend,
+which is wider than the other gases' (it has more comparison datasets).
+"""
+
+AGAGE_MARKER = "+"
+"""Marker AGAGE's records are drawn with
+
+Markers rather than lines, so they can be told apart from the lines
+of the CMIP forcings and the other comparison datasets.
+"""
+
+AGAGE_COLOURS = {
+    "Global": "#666666",
+    "Northern hemisphere": "#117733",
+    "Southern hemisphere": OKABE_ITO["orange"],
+}
+"""Colour of AGAGE's record of each region
+
+Not the region colours, so AGAGE can be told apart from the CMIP forcings.
+The global-mean is a dark grey,
+dark enough to stand out from the observation network points drawn underneath
+(which are light grey near the equator).
+Each hemisphere gets the colour which contrasts most with
+the CMIP forcings' colour for that hemisphere (which AGAGE's record sits near),
+i.e. green near the northern hemisphere's vermillion
+and orange near the southern hemisphere's blue.
+The green is the green of Paul Tol's muted colour-blind safe scheme
+(https://personal.sron.nl/~pault/), not Okabe-Ito's bluish green,
+because NOAA's global-mean is drawn in the latter
+and shares the monthly panels with AGAGE.
+The orange is the same as IGCC's global-mean,
+but IGCC is only in the yearly panels, where only AGAGE's global-mean is.
+"""
+
+
+def load_agage_file(gas: str, name: str) -> tuple[pd.DataFrame, str]:
+    """
+    Load one of the output files of the AGAGE 12-box model release
+
+    Parameters
+    ----------
+    gas
+        Gas of interest, one of [AGAGE_SPECIES][]
+
+    name
+        Name of the file, without the species prefix or extension,
+        e.g. `Global_annual_mole_fraction`
+
+    Returns
+    -------
+    :
+        The file's data and its units (as the file states them)
+
+    Raises
+    ------
+    AssertionError
+        The file doesn't state its units
+    """
+    species = AGAGE_SPECIES[gas]
+    member = f"{species}/outputs/{species}_{name}.csv"
+    with zipfile.ZipFile(
+        ensure_file_downloaded(AGAGE_RELEASE_URL, AGAGE_RELEASE_FILE)
+    ) as zf:
+        text = zf.read(member).decode()
+
+    units = None
+    for line in text.splitlines():
+        if line.startswith("# Units:"):
+            units = line.split(":", 1)[1].strip()
+            break
+
+    if units is None:
+        msg = f"No units in {member} of {AGAGE_RELEASE_FILE}"
+        raise AssertionError(msg)
+
+    return pd.read_csv(io.StringIO(text), comment="#"), units
+
+
+def get_agage_comparisons(
+    gas: str, time_sampling: str
+) -> tuple[ComparisonTimeseries, ...]:
+    """
+    Get AGAGE's 12-box model records of a gas
+
+    Western et al. (2025), https://doi.org/10.5194/essd-17-6557-2025,
+    see [AGAGE_RELEASE_RECORD][].
+    AGAGE's network is one of our inputs, so these aren't independent of our output.
+    They are AGAGE's own estimate of the spatial means from its network,
+    so they show the effect of our different way
+    of getting from station data to spatial means.
+
+    Parameters
+    ----------
+    gas
+        Gas of interest, one of [AGAGE_SPECIES][]
+
+    time_sampling
+        Time sampling to get
+
+        "yr": the global annual mean.
+        "mon": the global and hemispheric monthly means,
+        from the model's surface boxes (see [AGAGE_SURFACE_BOXES][]).
+
+    Returns
+    -------
+    :
+        AGAGE's records of `gas`, one per region
+
+    Raises
+    ------
+    NotImplementedError
+        `time_sampling` isn't supported
+    """
+    if time_sampling == "yr":
+        raw, units = load_agage_file(gas, "Global_annual_mole_fraction")
+        return (
+            ComparisonTimeseries(
+                label="AGAGE global-mean",
+                data=pd.DataFrame(
+                    {
+                        # Annual-means, so placed at the middle of the year,
+                        # the same way our own output is placed on the time axis
+                        TIME_COLUMN: raw["Year"].to_numpy(dtype=float) + 0.5,
+                        VALUE_COLUMN: raw["Global_annual_mole_fraction"].to_numpy(
+                            dtype=float
+                        ),
+                    }
+                ),
+                units=units,
+                line_marker=AGAGE_MARKER,
+                colour=AGAGE_COLOURS["Global"],
+                region="Global",
+            ),
+        )
+
+    if time_sampling == "mon":
+        raw, units = load_agage_file(gas, "Semihemispheric_modelled_mole_fractions")
+        # Mid-point of each month, as a decimal year,
+        # the same way our own output is placed on the time axis
+        time = raw["Year"].to_numpy(dtype=float) + (raw["Month"] - 0.5) / 12.0
+
+        def box_mean(boxes: tuple[int, ...]) -> npt.NDArray[np.float64]:
+            columns = [f"Semihemispheric_modelled_mole_fractions_box{b}" for b in boxes]
+            return raw[columns].to_numpy(dtype=float).mean(axis=1)  # type: ignore
+
+        region_boxes = {
+            "Global": tuple(b for bs in AGAGE_SURFACE_BOXES.values() for b in bs),
+            **AGAGE_SURFACE_BOXES,
+        }
+        return tuple(
+            ComparisonTimeseries(
+                label=f"AGAGE {AGAGE_REGION_LABELS[region]}",
+                data=pd.DataFrame({TIME_COLUMN: time, VALUE_COLUMN: box_mean(boxes)}),
+                units=units,
+                line_marker=AGAGE_MARKER,
+                colour=AGAGE_COLOURS[region],
+                region=region,
+                notes=("Monthly means of the 12-box model's surface boxes",),
+            )
+            for region, boxes in region_boxes.items()
+        )
+
+    raise NotImplementedError(time_sampling)
