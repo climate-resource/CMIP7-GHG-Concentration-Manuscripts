@@ -129,10 +129,9 @@ most notably removing a flattening in the CMIP6 dataset in the 1940s
 % value-check: {"tag": "co2-cmip6-1973-spike", "unit": "ppm", "upper": 2.0, "lower": 1.5}
 % value-check: {"tag": "co2-1973-spike", "unit": "ppm", "upper": 0.1, "lower": 0}
 and a \textasciitilde{}2~ppm spike in the CMIP6 dataset in 1973.
-% TODO add valuez check here
-In addition, the CMIP7 dataset has a much more notable short-term (approximately 100-year) oscillation
-than the CMIP6 dataset had.
-For paleoclimate studies, a different smoothing may want to be used in order to remove this oscillation.
+% value-check: {"tag": "co2-short-term-oscillation-ratio-to-cmip6", "unit": "dimensionless", "lower": 2}
+In addition, the CMIP7 dataset has a larger short-term (approximately 100-year) oscillation than the CMIP6 dataset.
+% For paleoclimate studies, a different smoothing may want to be used in order to remove this oscillation.
 
 \begin{figure}[tp]
 \includegraphics[width=12cm]{@co2-results-figure@}

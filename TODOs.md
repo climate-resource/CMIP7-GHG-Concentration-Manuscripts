@@ -427,7 +427,7 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 - [x] "global-, annual-mean" is still used in `results.tex` (lines 103, 236, 390, 394 and the results figure captions, generated text?)
       and `discussion.tex:56,81`. Make consistent with "global annual mean" (Luke's and Elise's comments)
 - [x] `results.tex:134`: "dataaset"
-- [ ] `results.tex:132` "TODO add valuez check here" (add the value check for the ~100-year oscillation)
+- [x] `results.tex:132` "TODO add valuez check here" (add the value check for the ~100-year oscillation)
 - [x] `results.tex:224`: "(which mean that ..." should be "which means"
 - [x] `results.tex:313-317` (N_2O): list goes "a) ... and c)" (no b)), and a comma is missing after "(NOAA's network is used as an input)"
 - [x] `results.tex:389`: "data provided \citet{wmo_ozone-ch7_2022}" is missing "by"

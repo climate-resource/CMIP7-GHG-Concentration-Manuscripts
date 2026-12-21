@@ -862,6 +862,72 @@ def get_bump_size(
     return Q(float((window - line).max()), get_units(gas, bundle_dir=bundle_dir))
 
 
+SHORT_TERM_OSCILLATION_WINDOW = 101
+"""
+Width (years) of the centred running mean we remove to isolate short-term oscillations
+
+What is left after removing it is variability on timescales of
+roughly a century and shorter,
+i.e. the approximately 100-year oscillation the results section describes.
+"""
+
+SHORT_TERM_OSCILLATION_PERIOD = (51, 1600)
+"""
+Years (inclusive) over which we compare short-term oscillations
+
+This is the period in which the oscillation stands out
+(after it, the increase towards industrial-era values dominates).
+It starts in year 51 because our dataset starts in year 1,
+so the centred running mean ([SHORT_TERM_OSCILLATION_WINDOW][])
+can't be calculated for earlier years.
+"""
+
+
+def get_short_term_oscillation_size(
+    gas: str,
+    dataset: Literal["CMIP6", "CMIP7"],
+    *,
+    bundle_dir: Path,
+) -> pint.Quantity:
+    """
+    Get the size of the short-term oscillations in a dataset's global-, annual-mean
+
+    The size is the standard deviation of the dataset's deviation from its
+    [SHORT_TERM_OSCILLATION_WINDOW][]-year centred running mean,
+    over [SHORT_TERM_OSCILLATION_PERIOD][].
+
+    Parameters
+    ----------
+    gas
+        Gas of interest
+
+    dataset
+        Dataset of interest ("CMIP7" is our output)
+
+    bundle_dir
+        Directory in which to keep the original run's bundle
+
+    Returns
+    -------
+    :
+        Size of the short-term oscillations
+    """
+    values = get_dataset_global_annual_mean(gas, dataset, bundle_dir=bundle_dir).astype(
+        float
+    )
+    running_mean = values.rolling(SHORT_TERM_OSCILLATION_WINDOW, center=True).mean()
+    start, end = SHORT_TERM_OSCILLATION_PERIOD
+    deviation = (values - running_mean).loc[start:end]
+    if deviation.isna().any():
+        msg = (
+            f"{dataset}'s {gas} doesn't cover enough years either side of "
+            f"{SHORT_TERM_OSCILLATION_PERIOD} for the running mean"
+        )
+        raise AssertionError(msg)
+
+    return Q(float(deviation.std()), get_units(gas, bundle_dir=bundle_dir))
+
+
 def get_native_grid_lat_band_width(*, bundle_dir: Path) -> pint.Quantity:
     """
     Get the width of the latitudinal bands on our native grid
@@ -3735,6 +3801,18 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             f"how far {dataset}'s global-, annual-mean rises above the straight line "
             "joining its 1971 and 1975 values",
         )
+
+    add(
+        "co2-short-term-oscillation-ratio-to-cmip6",
+        lambda: (
+            get_short_term_oscillation_size("co2", "CMIP7", bundle_dir=bundle_dir)
+            / get_short_term_oscillation_size("co2", "CMIP6", bundle_dir=bundle_dir)
+        ).to("dimensionless"),
+        "size of CMIP7's short-term oscillations divided by CMIP6's "
+        "(standard deviation of the global-, annual-mean's deviation from its "
+        f"{SHORT_TERM_OSCILLATION_WINDOW}-year centred running mean, "
+        f"years {SHORT_TERM_OSCILLATION_PERIOD[0]}-{SHORT_TERM_OSCILLATION_PERIOD[1]})",
+    )
 
     # CH4
     add(
