@@ -330,7 +330,7 @@ Full references for the generation of each gas are given in Appendix~\ref{app:in
         C_8F_18
 
         Because of a lack of new input data since \citet{meinshausen_historical-ghgs_2017},
-        we use the global- and hemispheric-, annual-means from the CMIP6 dataset
+        we use the global and hemispheric annual means from the CMIP6 dataset
         (taking the 2015--2022 time period from the SSP2-4.5 scenario, \citealp{meinshausen_ssp-ghgs_2020}).
         As in \citet{meinshausen_historical-ghgs_2017}, we assume zero seasonality
         and the same latitudinal gradient EOF as for C_4F_10
@@ -400,7 +400,7 @@ Full references for the generation of each gas are given in Appendix~\ref{app:in
 % & Remove negative values \\
 % C_8F_18 (Sect.~\ref{ssec:methods-c8f18})
 % & \multicolumn{5}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2cm-4\tabcolsep\relax}}{
-%     CMIP6 global- and hemispheric-, annual-means;
+%     CMIP6 global and hemispheric annual means;
 %     zero seasonality and a linear latitudinal gradient
 % } \\
 % \bottomhline
@@ -453,13 +453,13 @@ From AGAGE, we use pollution filtered monthly means at each station
     % value-check: {"tag": "native-grid-lat-band-width", "unit": "degree", "lower": 15, "upper": 15}
     b) Number of observations that feed into each of our 15\textdegree~latitudinal bins in each month.
     c) Location of each sampling site in the observation networks.
-    d) global annual mean derived from the observation network values.
+    d) Global annual mean derived from the observation network values.
     e) Relative seasonality derived from the observation network values.
     f) Latitudinal gradient empirical orthogonal functions (EOFs) derived from the observation network values
     (the latitude axis is spaced by the sine of latitude
     % TODO: make sure the text fix here is applied to all other figure captions
     so that the area between each EOF and the $x=0$ line is representative of the area-weighted mean, which is zero).
-    g) global annual mean values for the entire output dataset timespan alongside the input data sources used.
+    g) Global annual mean values for the entire output dataset timespan alongside the input data sources used.
     h) Latitudinal gradient principal components (PCs) for the entire output dataset timespan.
 }
 \label{fig:methods-n2o}
@@ -487,7 +487,7 @@ The specifics of this step are described here.
 The first sub-step is to calculate the longitudinal (zonal) mean.
 % This is done using an unweighted mean because each grid cell has the same area for a given latitude.
 
-\textbf{global annual mean.}
+\textbf{Global annual mean.}
 The second sub-step is to calculate the global annual mean (Fig.~\ref{fig:methods-n2o}d)).
 We do this by first calculating an area-weighted mean, then the annual-mean.
 We weight each month equally for simplicity (weighting the months by their length makes a negligible difference).
@@ -565,7 +565,7 @@ Relative seasonality is seasonality divided by the average global annual mean ov
 Following \citet{meinshausen_historical-ghgs_2017},
 we simply keep the PC values constant in the period before the interpolated observation network period (pre-1989, Fig.~\ref{fig:methods-n2o}h).
 
-\textbf{global annual mean.}
+\textbf{Global annual mean.}
 We rely on the ice core data from \citet{menking_law-dome_2025} to extend the global annual mean back in time
 (Fig.~\ref{fig:methods-n2o}g)).
 We extrapolate the \citet{menking_law-dome_2025} data from year 5 back to year 1 using linear extrapolation.
@@ -599,7 +599,7 @@ and these values have been temporally extended earlier in this step.
 In this step, we construct the inputs needed for Eq.~(\ref{eq:native-resolution-sum})
 from the temporally extended components.
 
-\textbf{global annual mean.}
+\textbf{Global annual mean.}
 We start with the global annual mean term, $gm(y, m)$.
 The $gm(y, m)$ term is derived by interpolating the global annual mean onto monthly timesteps.
 This interpolation must be mean-preserving,
@@ -659,14 +659,14 @@ For CO_2, we use surface flask \citep{lan_co2-flask_2024} and in situ \citep{tho
     % value-check: {"tag": "native-grid-lat-band-width", "unit": "degree", "lower": 15, "upper": 15}
     b) Number of observations that feed into each of our 15\textdegree~latitudinal bins in each month.
     c) Location of each sampling site in the observation networks.
-    d) global annual mean derived from the observation network values.
+    d) Global annual mean derived from the observation network values.
     e) Seasonality derived from the observation network values.
     f) Latitudinal gradient empirical orthogonal functions (EOFs) derived from the observation network values
     (the latitude axis is spaced by the sine of latitude
     so that the area between each EOF and the $x=0$ line represents the area-weighted mean, which is zero).
     g) Seasonality change EOF derived from the observation network values.
     h) Seasonality change principal component (PC) for the entire output dataset timespan.
-    i) global annual mean values for the entire output dataset timespan alongside the input data sources used.
+    i) Global annual mean values for the entire output dataset timespan alongside the input data sources used.
     j) Latitudinal gradient PCs for the entire output dataset timespan.
 }
 \label{fig:methods-co2}
@@ -704,8 +704,7 @@ The retained EOFs and PCs are shown in Figs.~\ref{fig:methods-co2}f) and~\ref{fi
 The (absolute) seasonality is calculated as for N_2O (Sect.~\ref{sssec:methods-n2o-pca}, Fig.~\ref{fig:methods-co2}e)).
 Following \citet{meinshausen_historical-ghgs_2017},
 we also calculate EOFs and PCs for the change in seasonality over time
-by taking the seasonality and the residuals from which the seasonality was derived.
-We calculate the difference between the seasonality and the residuals from which the seasonality was derived,
+by taking the difference between the seasonality and the residuals from which the seasonality was derived,
 which we call `seasonality anomalies', and perform singular value decomposition.
 This is done by stacking the data so it has one dimension which is `year'
 while the other dimension combines latitude and month
@@ -739,7 +738,7 @@ The second PC is linearly interpolated between its value at the start of
 % value-check: {"tag": "co2-obs-network-start", "unit": "yr", "upper": 1981, "lower": 1981}
 the interpolated observation network period (1981), and zero in 1850 and preceding years (Fig.~\ref{fig:methods-co2}j).
 
-\textbf{global annual mean.}
+\textbf{Global annual mean.}
 To extend the global annual mean back in time, we rely on the
 merged Law Dome--Mauna Loa record \citep{keeling_co2-exchanges_2001,rubino_law-dome-dataset_2019,etheridge_law-dome-co2_1996,macfarling-meure_law-dome_2006} [TODO also cite Add citation of Rubino, M., et al. (2013), A revised 1000 year atmospheric δ13C-CO2 record from Law Dome and South Pole, Antarctica, J. Geophys. Res. Atmos., 118, 8482–8499, doi:10.1002/jgrd.50668]
 and ice core and firn air values from \citet{menking_law-dome_2025} (Fig.~\ref{fig:methods-co2}i)).
@@ -807,7 +806,7 @@ Before 1850, we keep the PC value constant (Fig.~\ref{fig:methods-co2}h)).
 \subsubsection{Step 5: Prepare the components to be combined}
 \label{sssec:methods-co2-prepare-components}
 
-\textbf{global annual mean.}
+\textbf{Global annual mean.}
 As for N_2O (Sect.~\ref{sssec:methods-n2o-prepare-components}).
 
 \textbf{Seasonality.}
@@ -848,12 +847,12 @@ including the predecessor GAGE and ALE networks \citep{prinn_ale-gage-agage_2000
     % value-check: {"tag": "native-grid-lat-band-width", "unit": "degree", "lower": 15, "upper": 15}
     b) Number of observations that feed into each of our 15\textdegree~latitudinal bins in each month.
     c) Location of each sampling site in the observation networks.
-    d) global annual mean derived from the observation network values.
+    d) Global annual mean derived from the observation network values.
     e) Relative seasonality derived from the observation network values.
     f) Latitudinal gradient empirical orthogonal functions (EOFs) derived from the observation network values
     (the latitude axis is spaced by the sine of latitude
     so that the area between each EOF and the $x=0$ line represents the area-weighted mean, which is zero).
-    g) global annual mean values for the entire output dataset timespan alongside the input data sources used.
+    g) Global annual mean values for the entire output dataset timespan alongside the input data sources used.
     h) Latitudinal gradient principal components (PCs) for the entire output dataset timespan.
 }
 \label{fig:methods-ch4}
@@ -894,7 +893,7 @@ in which we have observations from ice cores in both the northern and southern h
 For the period including and before 1948, we use ice core and firn air data to optimise the first PC.
 The optimisation minimises the difference between our output dataset and the ice core and firn air data.
 We use ice core values from Law Dome \citep{rubino_law-dome-dataset_2019} for the southern hemisphere
-and North Greenland Eemian Ice Drilling (NEEM \citet{rhodes-brook_neem-ch4-dataset_2019,rhodes_neem-ch4_2013}) for the northern hemisphere.
+and North Greenland Eemian Ice Drilling (NEEM; \citealp{rhodes-brook_neem-ch4-dataset_2019,rhodes_neem-ch4_2013}) for the northern hemisphere.
 % We do not use the values from \citet{menking_law-dome_2025} because of a configuration error
 % (Sect.~\ref{sec:discussion}).
 We propagate measurement uncertainty in the ice core data from Law Dome following the method used in \citet{meinshausen_historical-ghgs_2017}.
@@ -947,7 +946,7 @@ we end up with first PC values for the entire timespan from year 1 to 2023 (Fig.
 The second PC is simply kept constant before the start of the interpolated observation network period (Fig.~\ref{fig:methods-ch4}h)),
 as for N_2O (Sect.~\ref{sssec:methods-n2o-extend}).
 
-\textbf{global annual mean.}
+\textbf{Global annual mean.}
 To extend the global annual mean back in time (Fig.~\ref{fig:methods-ch4}g)),
 % value-check: {"tag": "ch4-law-dome-start-year", "unit": "yr", "lower": 154, "upper": 154}
 we use the smoothed Law Dome data to extend back to the start of the Law Dome data, year 154.
@@ -1067,12 +1066,12 @@ hence our datasets include this bias.
     % value-check: {"tag": "native-grid-lat-band-width", "unit": "degree", "lower": 15, "upper": 15}
     b) Number of observations that feed into each of our 15\textdegree~latitudinal bins in each month.
     c) Location of each sampling site in the observation networks.
-    d) global annual mean derived from the observation network values.
+    d) Global annual mean derived from the observation network values.
     e) Relative seasonality derived from the observation network values.
     f) Latitudinal gradient empirical orthogonal functions (EOFs) derived from the observation network values
     (the latitude axis is spaced by the sine of latitude
     so that the area between each EOF and the $x=0$ line represents the area-weighted mean, which is zero).
-    g) global annual mean values for the entire output dataset timespan alongside the input data sources used.
+    g) Global annual mean values for the entire output dataset timespan alongside the input data sources used.
     h) Latitudinal gradient principal components (PCs) for the entire output dataset timespan.
 }
 \label{fig:methods-cfc12}
@@ -1084,8 +1083,8 @@ hence our datasets include this bias.
 Binning and interpolation are the same as for N_2O
 (Sect.~\ref{sssec:methods-n2o-bin-and-interpolate}, Figs.~\ref{fig:methods-cfc12}b and~\ref{fig:methods-appendix-cfc12}a, b),
 except that, due to a lack of spatial data coverage,
-and we allow for extrapolation to the most northern and southern latitudes
-and therefore do not require data in the most northern and southern latitudes.
+we do not require data in the most northern and southern latitudes
+and instead allow extrapolation to these latitudes.
 In order to avoid spurious extrapolation effects,
 we use constant extrapolation.
 This is a clear weakness of our method (Sect.~\ref{sec:discussion}).
@@ -1177,7 +1176,7 @@ Using this regression, we then extend the PC back to 1750,
 the first year reported in the RCMIP v5.1.0 emissions dataset.
 Before 1750, we keep the PC constant (Fig.~\ref{fig:methods-cfc12}h)).
 
-\textbf{global annual mean.}
+\textbf{Global annual mean.}
 The global annual mean is calculated in two sub-steps (Fig.~\ref{fig:methods-cfc12}g)).
 First, we set the global annual mean over the period covered by (potentially) multiple input data sources.
 For most gases, we use the global annual mean from a specific source
@@ -1267,7 +1266,7 @@ As for N_2O (Sect.~\ref{sssec:methods-n2o-extend}).
 \label{sssec:methods-cfc12-like-prepare-components}
 
 This step is the same as for N_2O (Sect.~\ref{sssec:methods-n2o-prepare-components}),
-with an addition check that no negative values will be generated when applying Eq.~(\ref{eq:native-resolution-sum}).
+with an additional check that no negative values will be generated when applying Eq.~(\ref{eq:native-resolution-sum}).
 Negative values can arise in the years shortly after a gas' pre-industrial year,
 when the global annual mean is still very small,
 but the latitudinal gradient (extended using the regression against emissions, see Step~4) is not.
@@ -1356,7 +1355,7 @@ the estimated historical mixing ratios carry more uncertainty than at Kennaook/C
     so that the area between each EOF and the $x=0$ line represents the area-weighted mean, which is zero).
     c) Derived latitudinal gradient PC.
     d) Derived global annual mean.
-    e) global annual mean values for the entire output dataset timespan alongside the input data sources used.
+    e) Global annual mean values for the entire output dataset timespan alongside the input data sources used.
     f) Latitudinal gradient PCs for the entire output dataset timespan.
 }
 \label{fig:methods-c4f10}
@@ -1420,7 +1419,7 @@ Seasonality is assumed to be zero for gases processed like C_4F_10.
 We extend the PC value (as we retain only one) back in time by
 assuming that the PC value is constant at zero
 % value-check: {"tag": "droste-first-year", "unit": "yr", "lower": 1934, "upper": 1934}
-before 1934, the first year with estimated mixing rations in \citet{droste_pfcs_2020}.
+before 1934, the first year with estimated mixing ratios in \citet{droste_pfcs_2020}.
 We make this assumption based on the fact that the \citet{droste_pfcs_2020} estimated mixing ratios
 % value-check: {"tag": "droste-max-first-year-value", "unit": "ppt", "lower": 0.0, "upper": 1e-5}
 are less than $10^{-5}$~ppt at both sites in this first year,
@@ -1428,7 +1427,6 @@ hence the latitudinal gradient must also be effectively zero before this year
 % TODO check if there is a style guide about fig refs e.g. should it be Fig 5f or Fig 5f) with a trailing bracket. Then make consistent throughout
 because negative concentrations are not possible (Fig.~\ref{fig:methods-c4f10}f)).
 
-% TODO: check capitalisation of this throughout
 \textbf{Global annual mean.}
 In line with estimated mixing ratios in \citet{droste_pfcs_2020},
 % value-check: {"tag": "droste-max-first-year-value", "unit": "ppt", "lower": 0.0, "upper": 1e-5}
@@ -1465,7 +1463,7 @@ This step is the same as for N_2O (Sect.~\ref{sssec:methods-n2o-generate-native-
 \label{ssec:methods-c8f18}
 
 C_8F_18 does not follow the base case (N_2O, Sect.~\ref{ssec:methods-n2o}).
-Due to a lack of data, we instead take the global- and hemispheric-, annual-means from the CMIP6 dataset
+Due to a lack of data, we instead take the global and hemispheric annual means from the CMIP6 dataset
 (historical data to 2014 from \citealp{meinshausen_historical-ghgs_2017};
 SSP2-4.5 from 2015 from \citealp{meinshausen_ssp-ghgs_2020};
 see Fig.~\ref{fig:methods-c8f18}a)).
@@ -1481,7 +1479,7 @@ then prepare and combine the components as is done for N_2O
 \includegraphics[width=12cm]{@c8f18-methods-figure@}
 \caption{
     Production of the C_8F_18 datasets (for full details, see Sect.~\ref{ssec:methods-c8f18}).
-    a) global annual mean values for the entire output dataset timespan alongside the input data sources used.
+    a) Global annual mean values for the entire output dataset timespan alongside the input data sources used.
     b) Latitudinal gradient PCs for the entire output dataset timespan.
     c) Latitudinal gradient EOF
     (the latitude axis is spaced by the sine of latitude

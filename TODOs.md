@@ -412,30 +412,31 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 
 #### Typos and broken sentences (introduced while incorporating feedback)
 
-- [ ] `abstract.tex:3-4`: "...projections of its future course.\nand require consistent boundary conditions as input." (full stop mid-sentence)
-- [ ] `abstract.tex:30` and `discussion.tex:105`: "air firn records" should be "firn air records"
-- [ ] `introduction.tex:55`: "how add a vertical dimension" is missing "to"
-- [ ] `output-requirements.tex:59`: "(round 0.75~ppm CO_2" should be "around"
-- [ ] `output-requirements.tex:53-55`: "key to standardisation otherwise there would be the risk ..." needs a comma or semicolon
-- [ ] `methods.tex:1087-1089` (CFC-12-like Step 2): "due to a lack of spatial data coverage,\nand we allow for extrapolation ..." is garbled
+- [x] `abstract.tex:3-4`: "...projections of its future course.\nand require consistent boundary conditions as input." (full stop mid-sentence)
+- [x] `abstract.tex:30` and `discussion.tex:105`: "air firn records" should be "firn air records"
+- [x] `introduction.tex:55`: "how add a vertical dimension" is missing "to"
+- [x] `output-requirements.tex:59`: "(round 0.75~ppm CO_2" should be "around"
+- [x] `output-requirements.tex:53-55`: "key to standardisation otherwise there would be the risk ..." needs a comma or semicolon
+- [x] `methods.tex:1087-1089` (CFC-12-like Step 2): "due to a lack of spatial data coverage,\nand we allow for extrapolation ..." is garbled
       (Luke's suggestion: "due to a lack of spatial data coverage, interpolation does not require data in the most northern and southern latitudes and we allow extrapolation to these latitudes")
-- [ ] `methods.tex:1271`: "with an addition check" should be "additional"
-- [ ] `methods.tex:1424`: "estimated mixing rations" should be "ratios"
-- [ ] `methods.tex:490,568,602,742,810,951,1181` and figure captions (`methods.tex:456,462,662,669,851,856,1071,1076,1360,1485`):
+- [x] `methods.tex:1271`: "with an addition check" should be "additional"
+- [x] `methods.tex:1424`: "estimated mixing rations" should be "ratios"
+- [x] `methods.tex:490,568,602,742,810,951,1181` and figure captions (`methods.tex:456,462,662,669,851,856,1071,1076,1360,1485`):
       the global replace of "Global-, annual-mean" left lowercase "global annual mean" at the start of bold headings and caption items.
       Also `methods.tex:1403,1433` use "Global annual mean" (so it is inconsistent at the moment)
-- [ ] "global-, annual-mean" is still used in `results.tex` (lines 103, 236, 390, 394 and the results figure captions, generated text?)
+- [x] "global-, annual-mean" is still used in `results.tex` (lines 103, 236, 390, 394 and the results figure captions, generated text?)
       and `discussion.tex:56,81`. Make consistent with "global annual mean" (Luke's and Elise's comments)
-- [ ] `results.tex:134`: "dataaset", and `results.tex:132` "TODO add valuez check here" (add the value check for the ~100-year oscillation)
-- [ ] `results.tex:224`: "(which mean that ..." should be "which means"
-- [ ] `results.tex:313-317` (N_2O): list goes "a) ... and c)" (no b)), and a comma is missing after "(NOAA's network is used as an input)"
-- [ ] `results.tex:389`: "data provided \citet{wmo_ozone-ch7_2022}" is missing "by"
-- [ ] `discussion.tex:97`: placeholder "(cross-ref the ‘do we remove the bridge’ subsection)" is in the body text, replace with `Sect.~\ref{ssec:discussion-bridge}`
-- [ ] `discussion.tex:166-167`: "the AGAGE and NOAA scales for N_2O are even smaller" (scales aren't smaller, differences are) and the parenthesis opened before "described as" is never closed
-- [ ] `discussion.tex:124`: `Sect.\ref` is missing its `~`. `discussion.tex:111`: double space "the  individual"
-- [ ] `methods.tex:898`: "(NEEM \citet{...})" will render badly, use e.g. `NEEM, \citealp{...}`
-- [ ] `methods.tex:707-709` (CO_2 seasonality): "the seasonality and the residuals from which the seasonality was derived" now appears twice in a row, merge the two sentences
-- [ ] `introduction.tex:20-21`: "seventh phase ... latest phase" (Johannes: 2x phase)
+- [x] `results.tex:134`: "dataaset"
+- [ ] `results.tex:132` "TODO add valuez check here" (add the value check for the ~100-year oscillation)
+- [x] `results.tex:224`: "(which mean that ..." should be "which means"
+- [x] `results.tex:313-317` (N_2O): list goes "a) ... and c)" (no b)), and a comma is missing after "(NOAA's network is used as an input)"
+- [x] `results.tex:389`: "data provided \citet{wmo_ozone-ch7_2022}" is missing "by"
+- [x] `discussion.tex:97`: placeholder "(cross-ref the ‘do we remove the bridge’ subsection)" is in the body text, replace with `Sect.~\ref{ssec:discussion-bridge}`
+- [x] `discussion.tex:166-167`: "the AGAGE and NOAA scales for N_2O are even smaller" (scales aren't smaller, differences are) and the parenthesis opened before "described as" is never closed
+- [x] `discussion.tex:124`: `Sect.\ref` is missing its `~`. `discussion.tex:111`: double space "the  individual"
+- [x] `methods.tex:898`: "(NEEM \citet{...})" will render badly, use e.g. `NEEM, \citealp{...}`
+- [x] `methods.tex:707-709` (CO_2 seasonality): "the seasonality and the residuals from which the seasonality was derived" now appears twice in a row, merge the two sentences
+- [x] `introduction.tex:20-21`: "seventh phase ... latest phase" (Johannes: 2x phase)
 
 #### Factual or consistency problems found in the review
 
@@ -517,7 +518,7 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 - [ ] `methods.tex:1241`: check whether the gap-fill fit used a constant
 - [ ] `methods.tex:1325`: add AGAGE cC_4F_8 as a comparison and note whether CFC-12-like processing is possible in future (Jens)
 - [ ] `methods.tex:1429`: figure reference style ("Fig. 5f" vs "Fig. 5f)") (Elise also flagged this)
-- [ ] `methods.tex:1432`: capitalisation of "global annual mean" (see typos above)
+- [x] `methods.tex:1432`: capitalisation of "global annual mean" (see typos above)
 - [ ] `methods.tex:1553`: check whether AR6 is defined before first use
 - [ ] `output-requirements.tex:38-41`: move the piControl 1850 repetition note to the right place (table only if reviewers ask)
 

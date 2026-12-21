@@ -53,7 +53,7 @@ where we have to scale down the latitudinal gradient and the seasonality to avoi
 (Sects.~\ref{sssec:methods-cfc12-like-prepare-components} and \ref{sssec:methods-c4f10-like-prepare-components}).
 The need for this points to three inconsistencies.
 The first is between our pre-industrial values and the emissions used to extend the latitudinal gradient.
-The global-, annual-mean is held at its pre-industrial value until the pre-industrial year and only rises slowly after it,
+The global annual mean is held at its pre-industrial value until the pre-industrial year and only rises slowly after it,
 whereas the latitudinal gradient follows emissions, which can already be well above zero in these years.
 A better approach would derive the components in a way that guarantees their consistency,
 for example by constraining the latitudinal gradient and the seasonality relative to the global-mean when they are derived and extended
@@ -78,7 +78,7 @@ The third is specific to HFC-236fa,
 % value-check: {"tag": "hfc236fa-seasonality-capped-years-first", "unit": "yr", "lower": 1996, "upper": 1996}
 % value-check: {"tag": "hfc236fa-seasonality-capped-years-last", "unit": "yr", "lower": 2022, "upper": 2022}
 % value-check: {"tag": "max-seasonality-fraction", "unit": "dimensionless", "lower": 0.35, "upper": 0.35}
-for which the seasonality we derive from the observations is more than 35\% of the global-, annual-mean
+for which the seasonality we derive from the observations is more than 35\% of the global annual mean
 in every year from 1996 to 2022.
 A seasonal cycle of this size is not plausible for such a long-lived gas and most likely has arisen because of the inclusion of a few outlier values (Fig.~\ref{fig:methods-hfc236fa}).
 As for HFC-152a, a more careful handling of the input data (e.g. removing these outliers at the start of the workflow) would likely solve this issue.
@@ -94,7 +94,7 @@ The value of this improvement would come less from the quantification of uncerta
 than from the context it would provide for the dataset, which is currently lacking.
 For example, the inclusion of uncertainties would help identify the leading uncertainty.
 There is already a wealth of expertise on this among the observation teams,
-it is just not propagated through to the output dataset because these experts are not directly involved in producing the final dataset (cross-ref the ‘do we remove the bridge’ subsection).
+it is just not propagated through to the output dataset because these experts are not directly involved in producing the final dataset (Sect.~\ref{ssec:discussion-bridge}).
 We suspect that the leading uncertainty is not related to measurement error.
 Instead, it may be methodological: the current method requires a number of modelling steps/assumptions
 to go from the sparse observation networks we have available to a spatially and temporally complete dataset
@@ -102,13 +102,13 @@ over the entire earth's surface from year 1 to approximately present-day.
 The error in this term will be heteroscedastic.
 For example, it will vary strongly over time:
 uncertainty is smaller in the period where we have observation networks
-than when estimated using a small number of ice core and air firn records.
+than when estimated using a small number of ice core and firn air records.
 % TODO: Look at how NOAA's marine boundary products estimate contributions from network coverage, variability and measurement error then rewrite the rest of this paragraph based on what that shows
 % IGCC's values: Sect. 3 of Forster et al. (2026), which carries over the AR6 uncertainties (checked 2026-10-09).
 % Our CH_4 difference from IGCC: checked in the results (tags below).
 % Only from 1983 on: before then, IGCC's (AR6's) CH_4 is based on CMIP6 rather than the observation networks
 % (see the note in the results), so the bigger differences then (up to approximately 25 ppb) aren't a like-for-like comparison.
-Identification and quantification of sources of uncertainty would help inform users of the  individual sources of uncertainty,
+Identification and quantification of sources of uncertainty would help inform users of the individual sources of uncertainty,
 building on existing expertise.
 % This is where uncertainty references would go, if we get them
 Doing this would also require dedicated resources to support the processing steps and assimilation required.
@@ -121,7 +121,7 @@ Such methods clearly do not capture any more complex physics or chemistry.
 Another example is our representation of the latitudinal gradient and seasonal cycles.
 While our simple method produces results that largely agree with other data sources (Sect.~\ref{sec:results}),
 more carefully considered methods
-(many of which exist, but are just not used in the current methods because of the issue identified in Sect.\ref{ssec:discussion-bridge})
+(many of which exist, but are just not used in the current methods because of the issue identified in Sect.~\ref{ssec:discussion-bridge})
 could lead to improvements,
 such as addressing our slightly too strong CH_4 seasonality (Sect.~\ref{ssec:results-ch4}).
 
@@ -163,7 +163,7 @@ For the gases with the largest radiative forcing, the effect is negligible:
 we only use data from NOAA for CO_2,
 the difference between the AGAGE and NOAA scales for CH_4 is less than 0.1\%
 (\citealp{meinshausen_historical-ghgs_2017} converted AGAGE CH_4 to the NOAA scale by multiplying by 1.0003)
-and the difference betweenthe AGAGE and NOAA scales for N_2O is around 0.1\%
+and the difference between the AGAGE and NOAA scales for N_2O is around 0.1\%
 (described as `compatible without conversion' in \citet{meinshausen_historical-ghgs_2017}).
 For halocarbons, the differences between calibration scales are small
 and these gases have smaller radiative forcings.

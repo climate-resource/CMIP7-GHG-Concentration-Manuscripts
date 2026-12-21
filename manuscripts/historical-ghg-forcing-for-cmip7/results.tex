@@ -100,7 +100,7 @@ From 1979 onwards, the differences are less than 0.7~ppm.
 This agreement is unsurprising given that the IGCC timeseries is also based on NOAA data.
 % (for CO_2, IGCC uses NOAA's global-mean alone).
 While these datasets are not totally independent of our dataset (NOAA's network is used as an input),
-these comparisons demonstrate consistency of the global-, annual-mean and the seasonal cycle with the observational network products.
+these comparisons demonstrate consistency of the global annual mean and the seasonal cycle with the observational network products.
 
 The dataset has changed relatively little from the CMIP6 dataset, despite the completely new implementation of the methods.
 % value-check: {"tag": "co2-diff-from-cmip6-1850-on", "unit": "ppm", "upper": 2, "lower": -2}
@@ -131,7 +131,7 @@ most notably removing a flattening in the CMIP6 dataset in the 1940s
 and a \textasciitilde{}2~ppm spike in the CMIP6 dataset in 1973.
 % TODO add valuez check here
 In addition, the CMIP7 dataset has a much more notable short-term (approximately 100-year) oscillation
-than the CMIP6 dataaset had.
+than the CMIP6 dataset had.
 For paleoclimate studies, a different smoothing may want to be used in order to remove this oscillation.
 
 \begin{figure}[tp]
@@ -140,12 +140,12 @@ For paleoclimate studies, a different smoothing may want to be used in order to 
     CO_2 forcing dataset and comparison with other datasets.
     a) Surface plot of the last ten years of the native resolution dataset.
     b), c) Hemispheric- and global- monthly-mean values from 2000 to 2020 and 2020 onwards respectively.
-    d), e), f) Hemispheric- and global-, annual-mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
+    d), e), f) Hemispheric and global annual mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
     Note that each panel has its own vertical scale so the features of interest can be seen
     (but this also makes the differences in the pre-industrial period appear relatively bigger).
     In panels b) to f), the observation network values used as input data (Fig.~\ref{fig:methods-co2}a)
     are shown for context, coloured by latitude.
-    g) The difference between the output CMIP7 dataset's global-, annual-mean and the CMIP6 global-, annual-mean.
+    g) The difference between the output CMIP7 dataset's global annual mean and the CMIP6 global annual mean.
     The right-hand axis shows the approximate difference in radiative effect (for details, see Sect.~\ref{ssec:results-radiative-forcing-comparisons-note}).
 }
 \label{fig:results-co2}
@@ -221,7 +221,7 @@ The IGCC data is, in the annual-mean, very close to the NOAA data (within 3~ppb)
 % (2019-2022, AGAGE is 0.2-1.6 ppb below NOAA, inferred from IGCC's average, not checked against AGAGE's own file.)
 % Given that the NOAA and AGAGE scales are negligible in their differences, we rule out scale as the source of this difference.
 This difference likely reflects a difference in how global-means are calculated from the sparse observation network
-(which mean that our global-mean notably differs from NOAA's,
+(which means that our global-mean notably differs from NOAA's,
 while IGCC's inclusion of AGAGE data does not have such a strong effect).
 This is an area for further investigation
 and may indicate that the method to go from raw observations to an estimate of the global-mean
@@ -233,7 +233,7 @@ rather than the simple relative seasonality approach we have used (Sect.~\ref{se
 
 The output dataset also approximately matches the ice core data compiled by \citet{lamantia_tropical-ch4_2026}
 \citep[which also includes the records of][]{mitchell_ch4-constraints_2013,rubino_law-dome-records_2019,rhodes_neem-ch4_2013}.
-The difference between our global-, annual-mean and the ice core data is consistent with
+The difference between our global annual mean and the ice core data is consistent with
 methane's strong latitudinal gradient.
 The exception is the new record presented by \citet{lamantia_tropical-ch4_2026},
 % Ice core latitude and altitude checked with the paper, can't be checked against data
@@ -269,12 +269,12 @@ relative to what was available when \citet{meinshausen_historical-ghgs_2017} was
     CH_4 forcing dataset and comparison with other datasets.
     a) Surface plot of the last ten years of the native resolution dataset.
     b), c) Hemispheric- and global- monthly-mean values from 2000 to 2020 and 2020 onwards respectively.
-    d), e), f) Hemispheric- and global-, annual-mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
+    d), e), f) Hemispheric and global annual mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
     Note that each panel has its own vertical scale so the features of interest can be seen
     (but this also makes the differences in the pre-industrial period appear relatively bigger).
     In panels b) to f), the observation network values used as input data (Fig.~\ref{fig:methods-ch4}a)
     are shown for context, and coloured by latitude.
-    g) The difference between the output CMIP7 dataset's global-, annual-mean and the CMIP6 global-, annual-mean.
+    g) The difference between the output CMIP7 dataset's global annual mean and the CMIP6 global annual mean.
     The right-hand axis shows the approximate difference in radiative effect (for details, see Sect.~\ref{ssec:results-radiative-forcing-comparisons-note}).
 }
 \label{fig:results-ch4}
@@ -310,7 +310,7 @@ so these differences are largely explained by the same reasoning as our differen
 The agreement over the period that the NOAA and AGAGE data covers
 is unsurprising given that the IGCC timeseries is also based on NOAA and AGAGE data.
 % (for N_2O, IGCC uses the average of NOAA's and AGAGE's global-means).
-While the NOAA dataset is not totally independent of our dataset (NOAA's network is used as an input)
+While the NOAA dataset is not totally independent of our dataset (NOAA's network is used as an input),
 our dataset also includes AGAGE \citep{prinn_ale-gage-agage_2000,prinn_agage_2018} data
 so the close agreement a) provides confidence that the data processing and statistical modelling we have performed are not introducing artefacts in the outputs,
 b) suggests that the method we have used allows us to reproduce the key spatial and temporal features of atmospheric N_2O concentrations
@@ -340,12 +340,12 @@ The changes over the period where we use the observation network, i.e. from 1989
     N_2O forcing dataset and comparison with other datasets.
     a) Surface plot of the last ten years of the native resolution dataset.
     b), c) Hemispheric- and global- monthly-mean values from 2000 to 2020 and 2020 onwards respectively.
-    d), e), f) Hemispheric- and global-, annual-mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
+    d), e), f) Hemispheric and global annual mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
     Note that each panel has its own vertical scale so the features of interest can be seen
     (but this also makes the differences in the pre-industrial period appear relatively bigger).
     In panels b) to f), the observation network values used as input data (Fig.~\ref{fig:methods-n2o}a)
     are shown for context, and coloured by latitude.
-    g) The difference between the output CMIP7 dataset's global-, annual-mean and the CMIP6 global-, annual-mean.
+    g) The difference between the output CMIP7 dataset's global annual mean and the CMIP6 global annual mean.
     The right-hand axis shows the approximate difference in radiative effect (for details, see Sect.~\ref{ssec:results-radiative-forcing-comparisons-note}).
 }
 \label{fig:results-n2o}
@@ -386,12 +386,12 @@ which differ by approximately 2.5~ppt on average.
 %   i.e. the difference between the networks is very likely all due to their calibration scales
 %   (differences in network coverage add approximately +/-1 ppt of year-to-year variation to the global-mean difference).
 % value-check: {"tag": "daniel-et-al-is-cfc12-global-override"}
-This is driven by the use of the aggregation of NOAA and AGAGE data provided \citet{wmo_ozone-ch7_2022},
-which is the source of the global-, annual-mean we have used here.
+This is driven by the use of the aggregation of NOAA and AGAGE data provided by \citet{wmo_ozone-ch7_2022},
+which is the source of the global annual mean we have used here.
 % value-check: {"tag": "cfc12-diff-from-igcc", "unit": "ppt", "upper": 1.5, "lower": -1.5}
 % Checked (2026-10-09): IGCC doesn't use WMO (2022), it uses the average of NOAA and AGAGE (from 2019 on, AR6 before).
 The IGCC also uses the average of NOAA's and AGAGE's global-means,
-which explains the close agreement between our dataset and IGCC's global-, annual-mean values.
+which explains the close agreement between our dataset and IGCC's global annual mean values.
 The output dataset reproduces the seasonal cycle and latitudinal gradient seen in the input datasets,
 including the weakening latitudinal gradient.
 As for CO_2, CH_4 and N_2O,
@@ -412,12 +412,12 @@ Over the length of the dataset, the maximum deviation is approximately 4~ppt in 
     CFC-12 forcing dataset and comparison with other datasets.
     a) Surface plot of the last ten years of the native resolution dataset.
     b), c) Hemispheric- and global- monthly-mean values from 2000 to 2020 and 2020 onwards respectively.
-    d), e), f) Hemispheric- and global-, annual-mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
+    d), e), f) Hemispheric and global annual mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
     Note that each panel has its own vertical scale so the features of interest can be seen
     (but this also makes the differences in the pre-industrial period appear relatively bigger).
     In panels b) to f), the observation network values used as input data (Fig.~\ref{fig:methods-cfc12}a)
     are shown for context, and coloured by latitude.
-    g) The difference between the output CMIP7 dataset's global-, annual-mean and the CMIP6 global-, annual-mean.
+    g) The difference between the output CMIP7 dataset's global annual mean and the CMIP6 global annual mean.
     The right-hand axis shows the approximate difference in radiative effect (for details, see Sect.~\ref{ssec:results-radiative-forcing-comparisons-note}).
 }
 \label{fig:results-cfc12}
@@ -482,12 +482,12 @@ demonstrating that the underlying concentration estimates are very similar.
     CFC-12-eq forcing dataset.
     a) Surface plot of the last ten years of the native resolution dataset.
     b), c) Hemispheric- and global- monthly-mean values from 2000 to 2020 and 2020 onwards respectively.
-    d), e), f) Hemispheric- and global-, annual-mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
+    d), e), f) Hemispheric and global annual mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
     Note that each panel has its own vertical scale so the features of interest can be seen.
     In panels d) to f), the IGCC values \citep{forster_igcc_2026,smith_igcc-forcings_2026} are IGCC's own equivalent species.
     These are based on a different group of gases and different radiative efficiencies to our dataset,
     so are not directly comparable (see Sect.~\ref{sssec:results-equivalence-datasets-cfc12eq}).
-    g) The difference between the output CMIP7 dataset's global-, annual-mean and the CMIP6 global-, annual-mean.
+    g) The difference between the output CMIP7 dataset's global annual mean and the CMIP6 global annual mean.
     The right-hand axis shows the approximate difference in radiative effect (for details, see Sect.~\ref{ssec:results-radiative-forcing-comparisons-note}).
 }
 \label{fig:results-cfc12eq}
@@ -537,12 +537,12 @@ and the radiative efficiencies used in the calculation of the equivalent concent
     HFC-134a-eq equivalent forcing dataset.
     a) Surface plot of the last ten years of the native resolution dataset.
     b), c) Hemispheric- and global- monthly-mean values from 2000 to 2020 and 2020 onwards respectively.
-    d), e), f) Hemispheric- and global-, annual-mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
+    d), e), f) Hemispheric and global annual mean values from year 1 to 1750, 1750 to 2000 and 2000 onwards respectively.
     Note that each panel has its own vertical scale so the features of interest can be seen.
     In panels d) to f), the IGCC values \citep{forster_igcc_2026,smith_igcc-forcings_2026} are IGCC's own equivalent species.
     These are based on a different group of gases and different radiative efficiencies to our dataset,
     so are not directly comparable (see Sect.~\ref{sssec:results-equivalence-datasets-hfc134aeq}).
-    g) The difference between the output CMIP7 dataset's global-, annual-mean and the CMIP6 global-, annual-mean.
+    g) The difference between the output CMIP7 dataset's global annual mean and the CMIP6 global annual mean.
     The right-hand axis shows the approximate difference in radiative effect (for details, see Sect.~\ref{ssec:results-radiative-forcing-comparisons-note}).
 }
 \label{fig:results-hfc134aeq}
