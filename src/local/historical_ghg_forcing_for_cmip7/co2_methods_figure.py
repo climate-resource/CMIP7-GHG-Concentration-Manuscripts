@@ -1073,7 +1073,7 @@ def generate_co2_methods_figure(  # noqa: PLR0915
         lat_gradient_from_obs_network,
         primap_regression_data,
         # Over two lines, so it is no wider than the panel above it
-        timeseries_name=label_name("co2 emissions of\ngeological origin"),
+        timeseries_name=label_name("fossil & industrial\nco2 emissions"),
         regression_info=regression_info,
         ax=axes["lat-grad-pc-emms"],
         x_unit="GtC / yr",

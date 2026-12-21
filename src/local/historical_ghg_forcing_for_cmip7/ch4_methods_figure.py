@@ -853,7 +853,7 @@ def generate_ch4_methods_figure(  # noqa: PLR0913, PLR0915
             (
                 f"Law Dome (smoothed, {law_dome_lat:.2f}" + r"$^{\circ}$N)"
             ): law_dome_smoothed,
-            (f"EPICA ({epica_lat:.2f}" + r"$^{\circ}$N)"): epica,
+            (f"EPICA DML ({epica_lat:.2f}" + r"$^{\circ}$N)"): epica,
         },
     )
 
@@ -861,7 +861,7 @@ def generate_ch4_methods_figure(  # noqa: PLR0913, PLR0915
         lat_gradient_from_obs_network,
         primap_regression_data,
         # Over two lines, so it is no wider than the panel above it
-        timeseries_name=label_name("ch4 emissions of\ngeological origin"),
+        timeseries_name=label_name("ch4 emissions\n(excl. LULUCF)"),
         regression_info=regression_info,
         ax=axes["lat-grad-pc-emms"],
         x_unit="MtCH4 / yr",

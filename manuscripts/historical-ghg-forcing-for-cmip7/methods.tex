@@ -566,7 +566,7 @@ Following \citet{meinshausen_historical-ghgs_2017},
 we simply keep the PC values constant in the period before the interpolated observation network period (pre-1989, Fig.~\ref{fig:methods-n2o}h).
 
 \textbf{Global annual mean.}
-We rely on the ice core data from \citet{menking_law-dome_2025} to extend the global annual mean back in time
+We rely on the compilation of ice core, firn air and flask data from \citet{menking_law-dome_2025} to extend the global annual mean back in time
 (Fig.~\ref{fig:methods-n2o}g)).
 We extrapolate the \citet{menking_law-dome_2025} data from year 5 back to year 1 using linear extrapolation.
 % which is imperfect but acceptable given the focus and intended use case of this dataset (Sect.~\ref{sec:output-dataset-requirements}).
@@ -696,7 +696,7 @@ As for N_2O (Sect.~\ref{sssec:methods-n2o-pca}, Fig.~\ref{fig:methods-co2}d)).
 As for N_2O (Sect.~\ref{sssec:methods-n2o-pca}),
 including retaining only the first two EOFs,
 % value-check: {"tag": "co2-lat-gradient-first-two-eofs-variance", "unit": "dimensionless", "lower": 0.98, "upper": 1.0}
-as they explain almost all of the variance (Fig.~\ref{fig:methods-appendix-co2}f)).
+as they explain over 98\% of the variance (Fig.~\ref{fig:methods-appendix-co2}f)).
 The retained EOFs and PCs are shown in Figs.~\ref{fig:methods-co2}f) and~\ref{fig:methods-appendix-co2}g) respectively.
 
 \textbf{Seasonality.}
@@ -729,6 +729,7 @@ The retained EOF and PC are shown in Figs.~\ref{fig:methods-co2}g) and~\ref{fig:
 Following \cite{meinshausen_historical-ghgs_2017},
 the first PC is extended by performing a linear regression against fossil and industrial CO_2 emissions
 % (as opposed to CO_2 emissions that originate in the active biosphere)
+% (national totals excluding land use, land-use change and forestry, LULUCF)
 based on the PRIMAP-hist v2.5.1 dataset \citep{gutschow_primap-hist-dataset_2024,gutschow_primap-hist_2016} (Fig.~\ref{fig:methods-appendix-co2}h)).
 Using this regression and PRIMAP-hist emissions, we extend the first PC back to 1750,
 the first year reported in the PRIMAP-hist dataset.
@@ -741,7 +742,7 @@ the interpolated observation network period (1981), and zero in 1850 and precedi
 \textbf{Global annual mean.}
 To extend the global annual mean back in time, we rely on the
 merged Law Dome--Mauna Loa record \citep{keeling_co2-exchanges_2001,rubino_law-dome-dataset_2019,etheridge_law-dome-co2_1996,macfarling-meure_law-dome_2006} [TODO also cite Add citation of Rubino, M., et al. (2013), A revised 1000 year atmospheric δ13C-CO2 record from Law Dome and South Pole, Antarctica, J. Geophys. Res. Atmos., 118, 8482–8499, doi:10.1002/jgrd.50668]
-and ice core and firn air values from \citet{menking_law-dome_2025} (Fig.~\ref{fig:methods-co2}i)).
+and the compilation of ice core, firn air and flask data from \citet{menking_law-dome_2025} (Fig.~\ref{fig:methods-co2}i)).
 
 % value-check: {"tag": "co2-obs-network-start", "unit": "yr", "upper": 1981, "lower": 1981}
 % value-check: {"tag": "co2-mauna-loa-start-year", "unit": "yr", "lower": 1959, "upper": 1959}
@@ -881,7 +882,8 @@ which explain over 98\% of the variance (Fig.~\ref{fig:methods-appendix-ch4}c)).
 
 \textbf{Latitudinal gradient.}
 As for CO_2 (Sect.~\ref{sssec:methods-co2-extend}),
-the first PC is initially extended by performing a linear regression against fossil and industrial CH_4 emissions,
+the first PC is initially extended by performing a linear regression against anthropogenic CH_4 emissions excluding LULUCF
+(i.e. including emissions from energy, industry, livestock and other agriculture, and waste such as landfills),
 in this case CH_4 emissions from the PRIMAP-hist v2.5.1 dataset \citep{gutschow_primap-hist-dataset_2024,gutschow_primap-hist_2016} (Fig.~\ref{fig:methods-appendix-ch4}e)).
 Using this regression, we extend the first PC back to the latest year
 % value-check: {"tag": "ch4-pc0-optimised-years-last", "unit": "yr", "lower": 1948, "upper": 1948}
@@ -937,7 +939,7 @@ As part of this optimisation, the global annual mean concentration is included a
 and we consider the value of the second PC and EOF too (see next paragraph).
 The first PC is then linearly interpolated between the years in which we have observations for both ice cores.
 By combining the first PC values from a) the observation network,
-b) based on the regression with CH_4 emissions of a geological origin,
+b) based on the regression with CH_4 emissions excluding LULUCF,
 c) the optimisation against ice cores
 % value-check: {"tag": "ch4-pc0-optimised-years-first", "unit": "yr", "lower": 287, "upper": 287}
 and d) assuming that the first PC is constant before the first year in which we have ice core observations in both hemispheres (year 287),
@@ -958,7 +960,7 @@ We use it in the same way as the \citet{menking_law-dome_2025} data is used for 
 % in the -67.5\textdegree~latitudinal bin, the bin in which the ice cores were taken.
 
 % value-check: {"tag": "ch4-first-year", "unit": "yr", "lower": 1, "upper": 1}
-We use data from EPICA \citep{epica_edml-ch4_2006} to extend back to year 1.
+We use data from the EPICA Dronning Maud Land (EDML) ice core \citep{epica_edml-ch4_2006,epica_edml-coupling_2006} to extend back to year 1.
 % value-check: {"tag": "ch4-law-dome-start-year", "unit": "yr", "lower": 154, "upper": 154}
 We linearly interpolate the underlying EPICA data,
 rather than propagating uncertainty because the period from year 1 to year 153
@@ -967,9 +969,8 @@ As for the Law Dome data,
 we calculate the global annual mean such that our output dataset matches the EPICA data
 % value-check: {"tag": "ch4-epica-lat", "unit": "degree", "lower": -75.0025, "upper": -75.0025}
 % value-check: {"tag": "ch4-epica-lat-bin", "unit": "degree", "lower": -82.5, "upper": -82.5}
-in the latitudinal bin in which the ice cores were taken
-% TODO: double check we mean EPICA Dome C and not Dronning Maud Land
-(-82.5\textdegree: EPICA Dome C, at 75.0025\textdegree S,
+in the latitudinal bin in which the ice core was taken
+(-82.5\textdegree: EDML, at 75.0025\textdegree S,
 lies on the boundary between our -82.5\textdegree~and -67.5\textdegree~bins
 but is slightly closer to the centre of the -82.5\textdegree bin).
 
@@ -1054,7 +1055,7 @@ The networks used are:
 It should be noted that the publicly available CFC-113 and CFC-114 AGAGE datasets
 are cut off at 31 December 2017 due to an increasing bias
 as a result of increasing concentrations of CFC-113a and CFC-114a, respectively.
-We compiled this dataset before these retractions were made,
+We compiled this dataset before these cut-offs were introduced,
 hence our datasets include this bias.
 % Can add refs to papers that come out between submission and review here if needed
 

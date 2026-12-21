@@ -158,7 +158,8 @@ SOURCE_BIBKEYS: dict[str, tuple[str, ...]] = {
     "Bauska et al., 2015": ("bauska_co2_2015",),
     "Bernard et al., 2006": ("bernard_n2o-firn_2006",),
     "Droste et al., 2020": ("droste_pfcs_2020",),
-    "EPICA": ("epica_edml-ch4_2006",),
+    # The data and the paper it supplements
+    "EPICA": ("epica_edml-ch4_2006", "epica_edml-coupling_2006"),
     # The original run recorded the paper's reference with the DOI of its dataset
     # (https://doi.org/10.15784/601693). We cite the paper.
     "Ghosh et al., 2023": ("ghosh_n2o_2023",),

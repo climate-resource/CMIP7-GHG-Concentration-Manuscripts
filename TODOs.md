@@ -440,17 +440,20 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 
 #### Factual or consistency problems found in the review
 
-- [ ] `methods.tex:963,973-976`: the text says EPICA Dome C, but the cited data (`epica_edml-ch4_2006`, "Methane of ice core EDML")
-      and the latitude used (75.0025°S, Kohnen station) are EPICA Dronning Maud Land. Fix the text (resolves the TODO at `methods.tex:973`)
-- [ ] CH_4 regression emissions are described three ways: "fossil and industrial CH_4 emissions" (`methods.tex:885`),
+- [x] `methods.tex:963,973-976`: the text says EPICA Dome C, but the cited data (`epica_edml-ch4_2006`, "Methane of ice core EDML")
+      and the latitude used (75.0025°S, Kohnen station) are EPICA Dronning Maud Land. Fix the text (resolves the TODO at `methods.tex:973`) Done: text and CH_4 figure legend now say EDML/EPICA DML (data are PANGAEA.552232, 0.07°E)
+- [x] CH_4 regression emissions are described three ways: "fossil and industrial CH_4 emissions" (`methods.tex:885`),
       "CH_4 emissions of a geological origin" (`methods.tex:942`) and "of geological origin" in the appendix captions (`appendices.tex:116,129`, also for CO_2).
-      Pick one (Luke/David deleted "of a geological origin" in the doc) and answer Xin's question (does it include livestock and landfills?) in the text
-      - [ ] check the same issue for CO_2 and N_2O
-- [ ] `methods.tex:699`: CO_2 latitudinal gradient still says "almost all of the variance" (a value check is there, put the number in, as was done for N_2O, CH_4 and CFC-12)
-- [ ] `methods.tex:569`: N_2O says "ice core data from Menking et al." but CO_2 now says "ice core and firn air values" (David: Menking et al. 2025 is ice core, firn air and flask based). Check whether this also applies to N_2O
-- [ ] `results.tex:461` vs `results.tex:523`: the "distinction may not always be crucial" sentence was commented out for CFC-12-eq (Luke) but kept for HFC-134a-eq. Make consistent
-- [ ] `results.tex:406-407`: with the CFC-12 driver sentence commented out, nothing explains why CFC-12 changed from CMIP6. Bring back a fixed version (Steve's wording: "updates to the input datasets from NOAA and AGAGE, which are compiled in ...") or confirm it should go
-- [ ] `methods.tex:1059`: "retractions" is stronger than what Jens described (publicly available data cut off after 2017-12-31). Consider "cut-offs"
+      Pick one (Luke/David deleted "of a geological origin" in the doc) and answer Xin's question (does it include livestock and landfills?) in the text.
+      Done: both use PRIMAP-hist M.0.EL (national total excl. LULUCF). CO_2 is now "fossil and industrial (national totals excluding LULUCF)";
+      CH_4 is "anthropogenic CH_4 emissions excluding LULUCF" with energy, industry, livestock/agriculture and waste/landfills listed (answers Xin: yes).
+      Appendix captions and the figure axis labels updated to match
+      - [x] check the same issue for CO_2 and N_2O (CO_2 fixed as above; N_2O's emissions regression isn't used in the output, PCs are held constant)
+- [x] `methods.tex:699`: CO_2 latitudinal gradient still says "almost all of the variance" (a value check is there, put the number in, as was done for N_2O, CH_4 and CFC-12) Done: "over 98%" (value is 98.8%)
+- [x] `methods.tex:569`: N_2O says "ice core data from Menking et al." but CO_2 now says "ice core and firn air values" (David: Menking et al. 2025 is ice core, firn air and flask based). Check whether this also applies to N_2O Done: it does (spreadsheet lists Rubino 2019, firn records and CSIRO flask data for N_2O too), both now say "compilation of ice core, firn air and flask data"
+- [x] `results.tex:461` vs `results.tex:523`: the "distinction may not always be crucial" sentence was commented out for CFC-12-eq (Luke) but kept for HFC-134a-eq. Make consistent Done: commented out for HFC-134a-eq too
+- [x] `results.tex:406-407`: with the CFC-12 driver sentence commented out, nothing explains why CFC-12 changed from CMIP6. Bring back a fixed version (Steve's wording: "updates to the input datasets from NOAA and AGAGE, which are compiled in ...") or confirm it should go
+- [x] `methods.tex:1059`: "retractions" is stronger than what Jens described (publicly available data cut off after 2017-12-31). Consider "cut-offs" Done: "before these cut-offs were introduced"
 
 #### Unresolved co-author comments
 

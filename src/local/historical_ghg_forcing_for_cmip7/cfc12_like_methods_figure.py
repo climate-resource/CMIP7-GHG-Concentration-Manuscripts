@@ -23,7 +23,7 @@ Both are drawn by the one function, because they are drawn from the same data.
 #   so that source appears as an input to the extension
 #   and the network's own global-mean only does if it was used
 # - the lat. gradient PC is regressed against total emissions,
-#   not emissions of geological origin
+#   not emissions excluding LULUCF
 # - only ever one lat. gradient EOF, hence one PC
 
 from __future__ import annotations
