@@ -476,11 +476,11 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
       so Daniel et al./Velders et al. aren't read as independent data sources (`methods.tex:1127` TODO, mapping is in the Google doc's suggestions)
 - [x] (Luke Western) Ozone assessment chapters cited with lead authors ("Daniel & Reimann et al., 2022") if LaTeX allows (`methods.tex:1129` comment)
       Not done: natbib can only do this with an alias (one fixed string per key), which reads wrongly in either textual or parenthetical citations, so left as "Daniel et al. (2022)" (comment deleted).
-- [ ] (Xin Lan, Steve Montzka) `methods.tex:420`: N_2O source written as "NOAA Global Monitoring Laboratory (GML) LOGOS [TODO spell out acronym]".
+- [x] (Xin Lan, Steve Montzka) `methods.tex:420`: N_2O source written as "NOAA Global Monitoring Laboratory (GML) LOGOS [TODO spell out acronym]".
       Xin says "NOAA GML" is enough (combined dataset). Decide, then spell out LOGOS on first use or drop it. This may need to vary by use (sometimes we use combined, sometimes we don't)
-- [ ] (Xin Lan, ZN's own comment) Add a sentence that future versions should use the wider NOAA N_2O flask network
+- [x] (Xin Lan, ZN's own comment) Add a sentence that future versions should use the wider NOAA N_2O flask network
       (currently only a comment at `methods.tex:422`). Leave as a comment.
-- [ ] (ZN's own comment) Add the AGAGE calibration scale note to the other collect-observations sections that use AGAGE, or refer back to N_2O (`methods.tex:439` TODO)
+- [x] (ZN's own comment) Add the AGAGE calibration scale note to the other collect-observations sections that use AGAGE, or refer back to N_2O (`methods.tex:439` TODO)
 - [x] (Andy Menking) `discussion.tex:159-167`: the AGAGE vs NOAA N_2O scale difference is ~0.5 ppb or more,
       a large part of the latitudinal gradient and about the size of the seasonal cycle. The text currently says the difference is even smaller than for CH_4. Rewrite
 - [x] (Luke Western) `discussion.tex:168-172`: calibration scale conversions are routine. Say they need to be applied (not developed), and replace the raw Hall et al. (2021) URL with a citation (done)
