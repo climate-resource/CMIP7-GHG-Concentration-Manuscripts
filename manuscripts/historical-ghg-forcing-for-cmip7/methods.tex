@@ -417,7 +417,11 @@ Here we give the exact data sources used and the N_2O-specific details of each s
 \subsubsection{Step 1: Collect observations}
 \label{sssec:methods-n2o-collect-observations}
 
-For N_2O, we use both the NOAA Global Monitoring Laboratory (GML) LOGOS [TODO spell out acronym first time it is used] \citep{dutton_hats-n2o_2022}
+% We use NOAA GML's combined N_2O product (which combines co-located measurements from GML's groups),
+% so (following Xin Lan's comment) we don't name the group (LOGOS, formerly HATS) here.
+% For the gases where we use LOGOS' flask data (rather than a combined product),
+% LOGOS is named in Sect.~\ref{sssec:methods-cfc12-like-collect-observations} (comment there has the details).
+For N_2O, we use both the NOAA Global Monitoring Laboratory (GML) \citep{dutton_hats-n2o_2022}
 and AGAGE \citep{prinn_ale-gage-agage_2000,prinn_agage_2018} networks (Fig.~\ref{fig:methods-n2o}).
 % Update for next time: use wider NOAA network https://gml.noaa.gov/aftp/data/trace_gases/n2o/flask/surface/n2o_surface-flask_ccgg_text.zip
 % rather than the smaller LOGOs network we used this time
@@ -1038,8 +1042,16 @@ Where it is available (as it is for CFC-12), we use NOAA GML's combined product
 (CFC-12, \citealp{dutton_hats-cfc12_2022}; CFC-11, \citealp{dutton_hats-cfc11_2022}; CFC-113, \citealp{dutton_hats-cfc113_2022};
 CCl_4, \citealp{dutton_hats-ccl4_2022}; SF_6, \citealp{dutton_hats-sf6_2022}),
 which is a composite of measurements from NOAA's different in-situ and flask measurement systems.
-For the other gases, we use NOAA's raw flask data \citep{montzka_ods_1999}.
-% Steve said "analysed by GC/MS" but that define the acronyms so I've left them out for now
+% The combined products are the HATS/combined (or n2o/sf6 combined) files in the original run's config,
+% the flask data are the HATS *_flask.txt files (checked 2026-12-22).
+% HATS has since been renamed LOGOS (Geoff Dutton's comment on the co-author draft).
+% Naming HATS here as LOGOS' former name was checked with the NOAA co-authors (ZN, 2026-12-22),
+% the HATS name is still in the data's file paths.
+For the other gases, we use the raw flask data from NOAA GML's
+Long-term Observations of Greenhouse gases and Ozone-depleting Substances (LOGOS) group \citep{montzka_ods_1999}
+(this group was formerly known as the Halocarbons and other Atmospheric Trace Species (HATS),
+which is why the name `HATS' is used in some of the processing code).
+% Steve said "analysed by GC/MS" but did not define the acronyms so I've left them out for now
 The networks used are:
 
 \begin{itemize}
