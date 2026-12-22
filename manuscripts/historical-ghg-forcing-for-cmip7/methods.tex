@@ -149,7 +149,6 @@ be broken down as follows:
 
         The global annual mean is extended using ice core and firn air data where available,
         otherwise based on pre-industrial values from the literature and interpolation.
-        % TODO Get David Etheridge to check
         We don’t use ice core or firn air data to derive seasonality or latitudinal gradient EOFs
         because of their limited temporal and spatial resolution.
 
@@ -1206,7 +1205,6 @@ First, we set the global annual mean over the period covered by (potentially) mu
 For most gases, we use the global annual mean from a specific source
 rather than the global annual mean derived from the observation network
 (Table~\ref{tab:cfc12-like-per-gas}).
-% TODO: add AGAGE data for these species as a comparison dataset in results figures
 For CF_4, C_2F_6 and C_3F_8, we use the global annual mean from \citet{trudinger_pfcs_2016}.
 % value-check: {"tag": "trudinger-end-year", "unit": "yr", "lower": 2014, "upper": 2014}
 However, this does not extend as close to the present-day as our interpolated observation network dataset does
@@ -1343,7 +1341,6 @@ so there is nothing to bin and interpolate
 and we assume the shape of the latitudinal gradient EOF and that seasonality is zero, rather than performing PCA.
 As for CFC-12-like gases, we also avoid negative values in the output.
 
-% TODO: add AGAGE cC_4F_8 to the results figure as a comparison and include some note about spatial coverage and whether we could do CFC12-like analysis for cC_4F_8 in future
 The approach described in this section is also used for
 cC_4F_8, C_5F_12, C_6F_14 and C_7F_16.
 
