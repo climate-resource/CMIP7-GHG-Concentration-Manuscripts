@@ -474,7 +474,8 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
       Use 'NOAA flask data', 'AGAGE in-situ and the NOAA combined record', 'AGAGE in-situ only' (`methods.tex:1052` TODO)
 - [x] (Steve Montzka, Jens Mühle) Global-mean source column of the CFC-12-like table: add the underlying network ("Aggregated NOAA & AGAGE data, Daniel et al. (2022)", "AGAGE data, Trudinger et al. (2016)" etc.)
       so Daniel et al./Velders et al. aren't read as independent data sources (`methods.tex:1127` TODO, mapping is in the Google doc's suggestions)
-- [ ] (Luke Western) Ozone assessment chapters cited with lead authors ("Daniel & Reimann et al., 2022") if LaTeX allows (`methods.tex:1129` comment)
+- [x] (Luke Western) Ozone assessment chapters cited with lead authors ("Daniel & Reimann et al., 2022") if LaTeX allows (`methods.tex:1129` comment)
+      Not done: natbib can only do this with an alias (one fixed string per key), which reads wrongly in either textual or parenthetical citations, so left as "Daniel et al. (2022)" (comment deleted).
 - [ ] (Xin Lan, Steve Montzka) `methods.tex:420`: N_2O source written as "NOAA Global Monitoring Laboratory (GML) LOGOS [TODO spell out acronym]".
       Xin says "NOAA GML" is enough (combined dataset). Decide, then spell out LOGOS on first use or drop it. This may need to vary by use (sometimes we use combined, sometimes we don't)
 - [ ] (Xin Lan, ZN's own comment) Add a sentence that future versions should use the wider NOAA N_2O flask network
