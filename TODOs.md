@@ -540,10 +540,17 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 
 #### Manuscript structure
 
-- [ ] switch all appendices to being supplementary information instead (against journal advice technically, but avoids getting stuck in a copy editing backlog)
-    - [ ] compile a separate document as SI
-    - [ ] come up with a system for ensuring that the cross references between the two are correct
-    - [ ] update the text to ensure all cross references work
+- [x] switch all appendices to being supplementary information instead (against journal advice technically, but avoids getting stuck in a copy editing backlog)
+      Done for Appendix C onwards (detailed methods figures, detailed results figures, references for each gas), now `supplement.tex`.
+      Appendices A (use for CMIP7) and B (units) stay as appendices: they are short notes readers need alongside the main text.
+    - [x] compile a separate document as SI
+          (`compiled-manuscripts/historical-ghg-forcing-for-cmip7-supplement.pdf` and `.docx`, numbered S1, S2, ...)
+    - [x] come up with a system for ensuring that the cross references between the two are correct
+          (plain `\ref` in both directions; the build writes in the other document's numbers and fails on labels defined in both or references defined in neither,
+          see the comment at the top of `supplement.tex`)
+    - [x] update the text to ensure all cross references work
+          ("Sect.~S.. of the Supplementary Material", first figure reference "Fig.~S1a, b in the Supplementary Material")
+    - [x] split old Table E3 (now Table S3) over two pages (the references tables are now long tables which break across pages)
 
 #### To ask co-authors
 
@@ -558,6 +565,15 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 
 #### Needs editor or reviewer feedback
 
+- [ ] Ask the editor whether it is ok to put the references which are only cited in the Supplementary Material
+      into the main text's reference list without citing them in the main text.
+      At the moment, the build does this with `\nocite` (56 references, mostly the AGAGE publications from the references tables in Sect. S3,
+      see `add_nocite` in `src/local/gmd_latex.py`), so they get indexed with the paper.
+      Copernicus' manuscript preparation guidelines say nothing about uncited references or references only cited in supplements,
+      but for data they expect "citations should appear in the body of the article with a corresponding reference in the reference list".
+      If the editor says no, alternatives are a sentence in the main text which cites them
+      (e.g. extending "Full references for the generation of each gas are given in Sect. S3 of the Supplementary Material")
+      or moving the references tables back into the main text as an appendix.
 - [ ] (Section 3) "Float too large for page by 10pt": this is the CFC-12-like per-gas `table*` (`methods.tex:995-1020`).
       Being too tall is why it was pushed to the end of the document.
       A `\clearpage` at the end of `methods.tex` now flushes it there instead (and one around each appendix section

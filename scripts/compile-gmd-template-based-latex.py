@@ -1,7 +1,10 @@
 """
 Compile a GMD-templated based latex document to PDF
 
-The work is done by [local.gmd_latex][], this is just its command-line interface.
+Optionally, also compile its supplement to its own PDF.
+The work is done by [local.gmd_latex][], this is just its command-line interface
+(and the order in which the main text and the supplement are built,
+so that their references to each other can be resolved).
 """
 
 import json
@@ -13,9 +16,20 @@ from typing import Annotated
 import typer
 
 from local.cmip_ghg_generation import DEFAULT_BUNDLE_DIR
-from local.gmd_latex import assemble_main_tex, compile_latex
+from local.gmd_latex import (
+    assemble_main_tex,
+    assemble_supplement_tex,
+    check_no_shared_labels,
+    check_no_undefined_references,
+    compile_latex,
+    get_defined_labels,
+    read_aux_citations,
+    read_aux_labels,
+    run_pdflatex,
+)
 from local.historical_ghg_forcing_for_cmip7.value_checks import get_value_checks
-from local.value_checks import run_value_checks
+from local.paths import REPO_ROOT
+from local.value_checks import ValueCheckCollector, run_value_checks
 
 
 def split_tag_and_path(value: str, option: str) -> tuple[str, Path]:
@@ -244,6 +258,35 @@ def main(  # noqa: PLR0913
             file_okay=True,
         ),
     ] = None,
+    supplement: Annotated[
+        list[Path] | None,
+        typer.Option(
+            help=(
+                "Path to use for the supplement. "
+                "This can be supplied multiple times. "
+                "The files are used in the order they are provided to the CLI "
+                "and should contain headers as needed. "
+                "The supplement is compiled to its own PDF "
+                "(see `--supplement-output`). "
+                "References between the main text and the supplement "
+                r"are written as normal `\ref{...}` "
+                "and resolved by the build."
+            ),
+            dir_okay=False,
+            file_okay=True,
+        ),
+    ] = None,
+    supplement_output: Annotated[
+        Path | None,
+        typer.Option(
+            help=(
+                "Path in which to write the supplement's PDF. "
+                "Required if `--supplement` is supplied."
+            ),
+            dir_okay=False,
+            file_okay=True,
+        ),
+    ] = None,
     extra: Annotated[
         list[Path] | None,
         typer.Option(
@@ -349,6 +392,60 @@ def main(  # noqa: PLR0913
         split_tag_and_path(v, option="--inline-file") for v in inline_file or []
     ]
 
+    if supplement and supplement_output is None:
+        msg = "`--supplement-output` is required if `--supplement` is supplied"
+        raise ValueError(msg)
+
+    figure_files = [*cli_figure_files, *manifest_figure_files]
+
+    def assemble_supplement(
+        external_labels: dict[str, str], collector: ValueCheckCollector
+    ) -> Path:
+        supplement_tex, _ = assemble_supplement_tex(
+            supplement=supplement or (),
+            replacements=replacements,
+            metadata=metadata,
+            references_bib_file=references_bib_file,
+            copernicus_template_dir=copernicus_template_dir,
+            build_dir=build_dir,
+            figure_files=figure_files,
+            files_to_inline=cli_inline_files,
+            files_to_inline_if_tagged=manifest_inline_files,
+            external_labels=external_labels,
+            collector=collector,
+        )
+        return supplement_tex
+
+    collector = ValueCheckCollector(root=REPO_ROOT)
+
+    # The main text and the supplement refer to each other.
+    # The numbers in each depend only on its own text,
+    # so the order is:
+    # 1. assemble the supplement and do one latex pass,
+    #    which is enough to get the numbers of its labels
+    # 2. build the main text, with its references to the supplement resolved
+    # 3. build the supplement, with its references to the main text resolved
+    supplement_labels: dict[str, str] = {}
+    supplement_citations: tuple[str, ...] = ()
+    if supplement:
+        # This collector gets the supplement's value check comments.
+        # The supplement is assembled again in step 3,
+        # with a throwaway collector, so they aren't checked twice.
+        supplement_tex = assemble_supplement(external_labels={}, collector=collector)
+        print(
+            "Getting the supplement's numbers "
+            "(warnings about undefined references to the main text "
+            "are expected in this pass)",
+            file=sys.stderr,
+        )
+        run_pdflatex(supplement_tex, output_sink=sys.stderr)
+        supplement_labels = read_aux_labels(supplement_tex.with_suffix(".aux"))
+        supplement_defined_labels = get_defined_labels(supplement_tex.read_text())
+        # Every reference cited in the supplement also goes in the main text's
+        # reference list (with \nocite), so it is indexed with the paper.
+        # TODO: check with the editor that this is ok (see TODOs.md)
+        supplement_citations = read_aux_citations(supplement_tex.with_suffix(".aux"))
+
     latex_main, author_markdown, collector = assemble_main_tex(
         abstract=abstract,
         introduction=introduction,
@@ -367,10 +464,19 @@ def main(  # noqa: PLR0913
         appendices=appendix or (),
         extra=extra or (),
         auxiliary=auxiliary or (),
-        figure_files=[*cli_figure_files, *manifest_figure_files],
+        figure_files=figure_files,
         files_to_inline=cli_inline_files,
         files_to_inline_if_tagged=manifest_inline_files,
+        external_labels=supplement_labels,
+        nocite_keys=supplement_citations,
+        collector=collector,
     )
+    if supplement:
+        check_no_shared_labels(
+            get_defined_labels(latex_main.read_text()),
+            supplement_defined_labels,
+            names=("main text", "supplement"),
+        )
 
     # Last thing before building, so every file has been read
     # (and its value check comments collected)
@@ -383,9 +489,22 @@ def main(  # noqa: PLR0913
 
     # stderr, so the latex output can be dropped with `2>/dev/null`
     built_pdf = compile_latex(latex_main, output_sink=sys.stderr)
+    check_no_undefined_references(latex_main.with_suffix(".log"))
 
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(built_pdf, output)
+
+    if supplement:
+        supplement_tex = assemble_supplement(
+            external_labels=read_aux_labels(latex_main.with_suffix(".aux")),
+            collector=ValueCheckCollector(root=REPO_ROOT),
+        )
+        built_supplement_pdf = compile_latex(supplement_tex, output_sink=sys.stderr)
+        check_no_undefined_references(supplement_tex.with_suffix(".log"))
+
+        assert supplement_output is not None  # checked above  # noqa: S101
+        supplement_output.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(built_supplement_pdf, supplement_output)
 
     # Copy author list as markdown too
     shutil.copy2(author_markdown, output.parent / f"{output.stem}_authors.md")
