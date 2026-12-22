@@ -76,7 +76,7 @@ which is where they are turned into tex.
 """
 
 NETWORK_LABELS = {
-    "AGAGE": "AGAGE",
+    "AGAGE": "AGAGE in-situ",
 }
 """How each observation network is written in the manuscript
 
@@ -87,12 +87,17 @@ was used, see [`NOAA_HATS_PRODUCT_LABELS`][].
 """
 
 NOAA_HATS_PRODUCT_LABELS = {
-    "combined": "NOAA HATS combined",
-    "flask": "NOAA HATS flask",
+    "combined": "the NOAA combined record",
+    "flask": "NOAA flask data",
 }
 """How each NOAA HATS product is written in the manuscript
 
 Keyed by the product, as [get_noaa_hats_product][] returns it.
+The manuscript doesn't name HATS
+(NOAA's Halocarbons and other Atmospheric Trace Species group),
+following Steve Montzka, Geoff Dutton and Xin Lan's comments.
+The wording follows their suggestions too
+("NOAA flask data", "AGAGE in-situ and the NOAA combined record", "AGAGE in-situ only").
 """
 
 PRE_INDUSTRIAL_SOURCE_CITATIONS = {
