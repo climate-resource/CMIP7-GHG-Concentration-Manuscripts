@@ -117,15 +117,15 @@ contributions = [
     "review-and-editing",
 ]
 
-[[authors]]
-given_name = "John S."
-surname = "Daniel"
-affiliations = ["noaa-csl"]
-contributions_initials = "JD"
-contributions = [
-    "input-data-wmo-2022",
-    "review-and-editing",
-]
+# [[authors]]
+# given_name = "John S."
+# surname = "Daniel"
+# affiliations = ["noaa-csl"]
+# contributions_initials = "JD"
+# contributions = [
+#     "input-data-wmo-2022",
+#     "review-and-editing",
+# ]
 
 [[authors]]
 given_name = "Elise S."
@@ -168,25 +168,25 @@ contributions = [
     "review-and-editing",
 ]
 
-[[authors]]
-given_name = "Ove"
-surname = "Hermansen"
-affiliations = ["nilu"]
-contributions_initials = "OH"
-contributions = [
-    "input-data-agage-zeppelin",
-    "review-and-editing",
-]
+# [[authors]]
+# given_name = "Ove"
+# surname = "Hermansen"
+# affiliations = ["nilu"]
+# contributions_initials = "OH"
+# contributions = [
+#     "input-data-agage-zeppelin",
+#     "review-and-editing",
+# ]
 
-[[authors]]
-given_name = "Ralph F."
-surname = "Keeling"
-affiliations = ["sio"]
-contributions_initials = "RK"
-contributions = [
-    "input-data-scripps-co2",
-    "review-and-editing",
-]
+# [[authors]]
+# given_name = "Ralph F."
+# surname = "Keeling"
+# affiliations = ["sio"]
+# contributions_initials = "RK"
+# contributions = [
+#     "input-data-scripps-co2",
+#     "review-and-editing",
+# ]
 
 [[authors]]
 given_name = "Paul B."
@@ -250,15 +250,16 @@ contributions = [
     "review-and-editing",
 ]
 
-[[authors]]
-given_name = "Ben R."
-surname = "Miller"
-affiliations = ["cires", "noaa-gml"]
-contributions_initials = "BM"
-contributions = [
-    "input-data-noaa-hats-flask",
-    "review-and-editing",
-]
+# Retired
+# [[authors]]
+# given_name = "Ben R."
+# surname = "Miller"
+# affiliations = ["cires", "noaa-gml"]
+# contributions_initials = "BM"
+# contributions = [
+#     "input-data-noaa-hats-flask",
+#     "review-and-editing",
+# ]
 
 [[authors]]
 given_name = "Stephen A."
@@ -362,26 +363,27 @@ contributions = [
     "review-and-editing",
 ]
 
-[[authors]]
-given_name = "Pieter P."
-surname = "Tans"
-affiliations = ["instaar"]
-contributions_initials = "PT"
-contributions = [
-    "input-data-noaa-ccgg-in-situ-co2",
-    "review-and-editing",
-]
+# [[authors]]
+# given_name = "Pieter P."
+# surname = "Tans"
+# affiliations = ["instaar"]
+# contributions_initials = "PT"
+# contributions = [
+#     "input-data-noaa-ccgg-in-situ-co2",
+#     "review-and-editing",
+# ]
 
-[[authors]]
-given_name = "Kirk W."
-surname = "Thoning"
-affiliations = ["noaa-gml"]
-contributions_initials = "KT"
-contributions = [
-    "input-data-noaa-ccgg-in-situ-co2",
-    "input-data-noaa-ccgg-in-situ-ch4",
-    "review-and-editing",
-]
+# Retired
+# [[authors]]
+# given_name = "Kirk W."
+# surname = "Thoning"
+# affiliations = ["noaa-gml"]
+# contributions_initials = "KT"
+# contributions = [
+#     "input-data-noaa-ccgg-in-situ-co2",
+#     "input-data-noaa-ccgg-in-situ-ch4",
+#     "review-and-editing",
+# ]
 
 [[authors]]
 given_name = "Cathy M."
@@ -395,15 +397,15 @@ contributions = [
     "review-and-editing",
 ]
 
-[[authors]]
-given_name = "Guus J. M."
-surname = "Velders"
-affiliations = ["rivm", "uu-imau"]
-contributions_initials = "GV"
-contributions = [
-    "input-data-velders-hfcs",
-    "review-and-editing",
-]
+# [[authors]]
+# given_name = "Guus J. M."
+# surname = "Velders"
+# affiliations = ["rivm", "uu-imau"]
+# contributions_initials = "GV"
+# contributions = [
+#     "input-data-velders-hfcs",
+#     "review-and-editing",
+# ]
 
 [[authors]]
 given_name = "Isaac J."
@@ -435,15 +437,15 @@ contributions = [
     "review-and-editing",
 ]
 
-[[authors]]
-given_name = "Stephen J."
-surname = "Walker"
-affiliations = ["sio"]
-contributions_initials = "SW"
-contributions = [
-    "input-data-scripps-co2",
-    "review-and-editing",
-]
+# [[authors]]
+# given_name = "Stephen J."
+# surname = "Walker"
+# affiliations = ["sio"]
+# contributions_initials = "SW"
+# contributions = [
+#     "input-data-scripps-co2",
+#     "review-and-editing",
+# ]
 
 [[authors]]
 given_name = "Ray H. J."
@@ -455,15 +457,15 @@ contributions = [
     "review-and-editing",
 ]
 
-[[authors]]
-given_name = "Ray F."
-surname = "Weiss"
-affiliations = ["sio"]
-contributions_initials = "RW"
-contributions = [
-    "input-data-agage-trinidad-head-samoa",
-    "review-and-editing",
-]
+# [[authors]]
+# given_name = "Ray F."
+# surname = "Weiss"
+# affiliations = ["sio"]
+# contributions_initials = "RW"
+# contributions = [
+#     "input-data-agage-trinidad-head-samoa",
+#     "review-and-editing",
+# ]
 
 [[authors]]
 given_name = "Luke M."
@@ -487,14 +489,11 @@ contributions = [
 ]
 
 # Authors who haven't replied
-# - Andy Crotwell
 # - John Daniel
 # - Ove Hermansen
-# - Michela Maione
-# - Ben Miller
+# - Ralph Keeling
 # - John Mund
 # - Pieter Tans
-# - Kirk Thoning (check if retired)
 # - Guus Velders
 # - Stephen Walker
 # - Ray Weiss
@@ -510,7 +509,7 @@ iiasa-ece = "Energy, Climate and Environment Program, International Institute fo
 aalto = "Aalto University, Espoo, Finland"
 bristol = "School of Chemistry, University of Bristol, Bristol, UK"
 urbino = "Department of Pure and Applied Sciences, University of Urbino Carlo Bo, Urbino, Italy"
-noaa-csl = "NOAA Chemical Sciences Laboratory, Boulder, Colorado, USA"
+# noaa-csl = "NOAA Chemical Sciences Laboratory, Boulder, Colorado, USA"
 # uea = "Centre for Ocean and Atmospheric Sciences, School of Environmental Sciences, University of East Anglia, Norwich, UK"
 cires = "Cooperative Institute for Research in Environmental Sciences, University of Colorado Boulder, Boulder, Colorado, USA"
 noaa-gml = "NOAA Global Monitoring Laboratory, Boulder, Colorado, USA"
@@ -524,9 +523,9 @@ knu = "Department of Oceanography, Kyungpook National University, Daegu, Republi
 mit = "Center for Sustainability Science and Strategy, Massachusetts Institute of Technology, Cambridge, Massachusetts, USA"
 empa = 'Laboratory for Air Pollution/Environmental Technology, Empa, Swiss Federal Laboratories for Materials Science and Technology, D\"ubendorf, Switzerland'
 unicampania = "Dipartimento di Matematica e Fisica, Universit\\`a degli Studi della Campania ``Luigi Vanvitelli'', Caserta, Italy"
-instaar = "Institute of Arctic and Alpine Research, University of Colorado Boulder, Boulder, Colorado, USA"
-rivm = "National Institute for Public Health and the Environment (RIVM), Bilthoven, the Netherlands"
-uu-imau = "Institute for Marine and Atmospheric Research Utrecht, Utrecht University, Utrecht, the Netherlands"
+# instaar = "Institute of Arctic and Alpine Research, University of Colorado Boulder, Boulder, Colorado, USA"
+# rivm = "National Institute for Public Health and the Environment (RIVM), Bilthoven, the Netherlands"
+# uu-imau = "Institute for Marine and Atmospheric Research Utrecht, Utrecht University, Utrecht, the Netherlands"
 gatech = "School of Earth and Atmospheric Sciences, Georgia Institute of Technology, Atlanta, Georgia, USA"
 noc = "National Oceanography Centre, Southampton, UK"
 aapp = "Australian Antarctic Program Partnership, Institute for Marine and Antarctic Studies, University of Tasmania, Hobart, Australia"
