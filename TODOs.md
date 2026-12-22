@@ -504,8 +504,8 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 - [x] (Martin Vollmer) Consider mentioning newly measured compounds (HCFC-132b, HCFC-133a, 1,2-dichloroethane) in the "which gases to include" discussion. No change: no need to mention these explicitly
 - [x] (Optional, David Etheridge) Comment on other industrial-period CO_2 ice records, the zero pre-1850 CO_2 latitudinal gradient assumption,
       how realistic the seasonality regression is, and the latitudinal gradient and seasonal amplitude back in time (results). No change: fine as is and this is all covered in figures etc.
-- [ ] (Luke Western) Code availability: GMD may require the dataset generation code to be archived with a DOI. Check whether the Zenodo record covers this (`code-and-data-availability.tex`)
-- [ ] (Xin Lan, ZN replied 2026-12-21) Rewrite the CH_4 NOAA/IGCC difference paragraph (`results.tex:203-228`): IGCC uses network global means
+- [x] (Luke Western) Code availability: GMD may require the dataset generation code to be archived with a DOI. Check whether the Zenodo record covers this (`code-and-data-availability.tex`)
+- [x] (Xin Lan, ZN replied 2026-12-21) Rewrite the CH_4 NOAA/IGCC difference paragraph (`results.tex:203-228`): IGCC uses network global means
       (AGAGE from a multi-box model), we start from station data. Add AGAGE global means (https://doi.org/10.5281/zenodo.15372480) as a comparison (`results.tex:208,265` TODOs)
 
 #### Citations to finalise (placeholders in the text)

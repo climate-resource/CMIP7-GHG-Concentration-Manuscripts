@@ -2,6 +2,13 @@ The full set of inputs and outputs that produced each dataset is archived on Zen
 and included in each file's `doi' attribute.
 For the v1.0.0 dataset described in this manuscript, the Zenodo archive is available at
 \url{https://doi.org/10.5281/zenodo.14892947}.
+% Note (Luke Western asked whether GMD's requirement for the code to be archived with a DOI is met; checked 2026-12-22):
+% yes, the Zenodo record is typed as `Software' and includes the code as well as the data:
+% src.tar.gz (the `local' package), every notebook directory (notebooks--*.tar.gz),
+% dodo.py (the workflow), pyproject.toml, pixi.lock, the config (v1.0.0-config.yaml, v1.0.0-config-raw.yaml) and a README.
+% The text above only says `inputs and outputs', if a reviewer asks, we can say explicitly that this includes the code.
+% Small caveat: the archived src differs from the GitHub v1.0.0 tag in formatting and type hints only
+% (e.g. observational_network_binning.py), the logic is the same.
 % Provide if asked
 % The code and data to build the underlying dataset is available at
 % \newline \mbox{\url{https://github.com/climate-resource/CMIP-GHG-Concentration-Generation}}.
