@@ -756,12 +756,14 @@ def plot_seasonality_change_from_obs_network(
     """
     da_pcs = seasonality_change[principal_components_key]
     pdf_pcs = da_pcs.to_pandas().stack().rename("value").to_frame().reset_index()
+    # Renamed so that seaborn's legend title is "PC" rather than "eof"
+    pdf_pcs = pdf_pcs.rename(columns={"eof": "PC"})
     sns.scatterplot(
         pdf_pcs,
         x="year",
         y="value",
-        hue="eof",
-        palette=eof_palette(pdf_pcs["eof"].unique()),
+        hue="PC",
+        palette=eof_palette(pdf_pcs["PC"].unique()),
         ax=axes["pc"],
     )
     axes["pc"].set_ylabel(f"[{da_pcs.attrs['units']}]", fontsize="small")

@@ -492,11 +492,11 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
       Mention inversions (which already assimilate site and bias-corrected satellite data) as an alternative. No change: fine to leave as is, we don't need to a deep dive into satellite integration here
 - [x] (Xin Lan) `discussion.tex:38-39`: pollution events are already flagged and excluded from NOAA's (and AGAGE's) monthly means.
       Make clear the point applies to data where we compute our own monthly means. Fine to leave as is: makes sense within the context it's in
-- [ ] (Luke Western) `discussion.tex:113`: add references on spatial coverage as a source of uncertainty (placeholder comment says "if we get them")
+- [x] (Luke Western) `discussion.tex:113`: add references on spatial coverage as a source of uncertainty (placeholder comment says "if we get them")
 - [x] (Xin Lan) Annual updates paragraph: networks already update annually (NOAA, WMO WDCGG https://gaw.kishou.go.jp/), cite alongside AGAGE's releases. Leave as is: lots of data to use, paragraph is about getting this to flow through
 - [x] (Luke Western) Early part of the AGAGE N_2O record looks wrong in the figures. Find out where it comes from (may be on AGAGE's side). Leave: not ours to fix
 - [x] (Luke Western, Xin Lan) Figures 1 and 3 (NOAA vs AGAGE) are hard to read ("a smudge"). Consider showing the networks more clearly. Leave: not necessary for this paper
-- [ ] (Andy Menking, ZN's own comments) Methods figures: at least two x-ticks on each side of split axes, -60/-30/30/60 y-ticks on panel f,
+- [x] (Andy Menking, ZN's own comments) Methods figures: at least two x-ticks on each side of split axes, -60/-30/30/60 y-ticks on panel f,
       EOF0/EOF1 -> PC0/PC1 in panel h, legend title capitalisation in panel f (`methods.tex:443-447`, figures are made outside this repo)
 - [ ] (Luke Western) Add colour bars to all panels like Fig A1a) and b) (Luke couldn't tell what the red/yellow showed)
 - [x] (Luke Western) Abstract: "such as those produced by IGCC" (Luke: this is the only dataset compared to; results also compare NOAA, UCI and ice cores, so either keep and ignore or name the others). Leave: text is fine

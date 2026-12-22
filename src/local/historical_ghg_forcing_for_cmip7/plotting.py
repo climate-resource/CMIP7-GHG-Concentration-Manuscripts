@@ -2018,12 +2018,14 @@ def plot_lat_gradient_pieces_from_obs_network(
     """
     da_pcs = lat_gradient_info[pcs_name]
     pdf_pcs = da_pcs.to_pandas().stack().rename("value").to_frame().reset_index()
+    # Renamed so that seaborn's legend title is "PC" rather than "eof"
+    pdf_pcs = pdf_pcs.rename(columns={"eof": "PC"})
     sns.scatterplot(
         pdf_pcs,
         x="year",
         y="value",
-        hue="eof",
-        palette=eof_palette(pdf_pcs["eof"].unique()),
+        hue="PC",
+        palette=eof_palette(pdf_pcs["PC"].unique()),
         ax=axes["pcs"],
     )
     axes["pcs"].set_ylabel(f"[{da_pcs.attrs['units']}]", fontsize="small")
@@ -2094,15 +2096,27 @@ def sine_latitude_inverse(
     return np.rad2deg(np.arcsin(sine))
 
 
+AREA_WEIGHTED_LATITUDE_TICKS = np.array([90.0, 30.0, 0.0, -30.0, -90.0])
+"""Ticks of the area-weighted latitude axes [degrees north]
+
+Rather than [LATITUDE_KEY][]: these ticks are evenly spaced on the axis
+(sin 30 degrees is a half), but their values aren't,
+which shows that the axis isn't linear in latitude.
+There isn't room for labels at both 60 and 90 degrees,
+which on this axis are close together.
+"""
+
+
 def set_area_weighted_latitude_axis(ax: matplotlib.axes.Axes) -> None:
     """
     Space the y-axis of `ax` by area, rather than by degree of latitude
 
     The axis is spaced by sine of latitude (see [sine_latitude][]),
     so equal heights on it cover equal areas of the Earth's surface.
-    The ticks are still in degrees, at [LATITUDE_KEY][],
-    so it reads like the other latitude axes
-    (the captions say that the spacing is by sine of latitude).
+    The ticks are still in degrees (see [AREA_WEIGHTED_LATITUDE_TICKS][]),
+    evenly spaced on the axis but not in value,
+    which makes it clear that the axis isn't linear in latitude
+    (the captions also say that the spacing is by sine of latitude).
 
     The limits are fixed at the poles,
     which also stops matplotlib adding margins past them
@@ -2115,7 +2129,10 @@ def set_area_weighted_latitude_axis(ax: matplotlib.axes.Axes) -> None:
     """
     ax.set_yscale("function", functions=(sine_latitude, sine_latitude_inverse))
     ax.set_ylim(-90.0, 90.0)
-    ax.set_yticks(LATITUDE_KEY)
+    # A locator rather than set_yticks, which would also change the limits
+    ax.yaxis.set_major_locator(
+        matplotlib.ticker.FixedLocator(AREA_WEIGHTED_LATITUDE_TICKS)
+    )
     ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
 
 
@@ -2145,12 +2162,14 @@ def plot_lat_gradient_eofs(
         `ax`
     """
     pdf_eofs = da_eofs.to_pandas().stack().rename("value").to_frame().reset_index()
+    # Renamed so that seaborn's legend title is "EOF" rather than "eof"
+    pdf_eofs = pdf_eofs.rename(columns={"eof": "EOF"})
     sns.scatterplot(
         pdf_eofs,
         x="value",
         y="lat",
-        hue="eof",
-        palette=eof_palette(pdf_eofs["eof"].unique()),
+        hue="EOF",
+        palette=eof_palette(pdf_eofs["EOF"].unique()),
         ax=ax,
     )
     # Set on the points themselves rather than passed to seaborn,
@@ -2400,6 +2419,9 @@ def add_break_lines_and_setup(  # noqa: PLR0913
             ax.set_xticks(thin_ticks(ax.get_xticks(), max_ticks=max_ticks_per_half))
             ax.set_xlim(x_limits)
 
+    ensure_min_ticks_per_half(ax_left, at="right")
+    ensure_min_ticks_per_half(ax_right, at="left")
+
     d = 0.015  # how big to make the diagonal lines in axes coordinates
     # arguments to pass plot, just so we don't keep repeating them
     kwargs = dict(transform=ax_left.transAxes, color="k", clip_on=False)
@@ -2409,6 +2431,69 @@ def add_break_lines_and_setup(  # noqa: PLR0913
     kwargs.update(transform=ax_right.transAxes)  # switch to the bottom axes
     ax_right.plot((-d, +d), (1 - d, 1 + d), **kwargs)
     ax_right.plot((-d, +d), (-d, +d), **kwargs)
+
+
+def ensure_min_ticks_per_half(
+    ax: matplotlib.axes.Axes,
+    at: str,
+    min_ticks: int = 2,
+    keep_clear: float = 0.06,
+    snap_within: float = 0.01,
+) -> None:
+    """
+    Give a half of a broken axis `min_ticks` x ticks, as few as possible beyond that
+
+    With only one tick, a half's scale can't be read off it
+    (Andy Menking's comment on the co-author draft).
+    The halves are narrow, so any more ticks than needed
+    tend to run into each other, at which point the figure layout
+    drops every other label (which can leave a half with only one).
+    So we use the largest round step (1, 2, 2.5 or 5 times a power of ten)
+    which still puts `min_ticks` ticks inside the half, clear of the break.
+    A tick just past the half's far end counts too, but it is moved to the far end
+    rather than the half being extended to it
+    (e.g. a half which starts in year 1 gets a tick at year 1, not at year 0).
+
+    Parameters
+    ----------
+    ax
+        Half of a broken axis
+
+    at
+        Which end of `ax` the break is at, `"left"` or `"right"`
+
+    min_ticks
+        Fewest ticks the half should have
+
+    keep_clear
+        How much of the axis to keep clear of ticks next to the break,
+        as a fraction of the axis' range (see [clear_ticks_near_break][])
+
+    snap_within
+        Furthest past the half's far end a tick can be
+        and still be moved to the far end, as a fraction of the axis' range
+    """
+    x_min, x_max = ax.get_xlim()
+    x_range = x_max - x_min
+    # The break's end has to stay where it is, only the far end can move
+    if at == "left":
+        lower, upper = x_min + keep_clear * x_range, x_max + snap_within * x_range
+    else:
+        lower, upper = x_min - snap_within * x_range, x_max - keep_clear * x_range
+
+    largest_power = int(np.floor(np.log10(x_range)))
+    steps = [
+        multiple * 10.0**power
+        for power in range(largest_power, -1, -1)
+        for multiple in (5.0, 2.5, 2.0, 1.0)
+    ]
+    for step in steps:
+        ticks = np.arange(np.ceil(lower / step) * step, upper + step * 1e-6, step)
+        if ticks.size >= min_ticks:
+            ax.set_xticks(np.clip(ticks, x_min, x_max))
+            # set_xticks resets the limits, so set them again
+            ax.set_xlim(x_min, x_max)
+            return
 
 
 def clear_ticks_near_break(
@@ -2929,7 +3014,7 @@ def plot_pcs_extended(  # noqa: PLR0913
             )
             for eof in eofs
         )
-        labels.extend(f"EOF {eof}" for eof in eofs)
+        labels.extend(f"PC {eof}" for eof in eofs)
 
     add_legend_beside_broken_panel(ax_left, ax_right, handles, labels)
 
