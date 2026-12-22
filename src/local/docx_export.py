@@ -211,6 +211,108 @@ def replace_brace_macro(text: str, macro: str, prefix: str = "") -> str:
     return text
 
 
+LONGTABLE_SECTION_END = re.compile(r"\\end(firsthead|head|foot|lastfoot)(?![a-zA-Z])")
+"""The end of one of a long table's heads or feet"""
+
+
+def get_first_group(text: str, macro: str) -> tuple[str, str] | None:
+    """
+    Get the (first) argument of the first use of a macro and remove that use
+
+    Parameters
+    ----------
+    text
+        Latex to search
+
+    macro
+        Name of the macro (without the backslash)
+
+    Returns
+    -------
+    :
+        The macro's argument and `text` without the macro,
+        `None` if `text` doesn't use the macro
+    """
+    match = re.search(rf"\\{macro}(?![a-zA-Z])(\[[^\]]*\])?\s*\{{", text)
+    if match is None:
+        return None
+
+    group_start = match.end() - 1
+    group_end = find_group_end(text, group_start)
+
+    return text[group_start + 1 : group_end - 1], text[: match.start()] + text[
+        group_end:
+    ]
+
+
+def convert_longtables(text: str) -> str:
+    r"""
+    Turn long tables into plain tables
+
+    pandoc doesn't understand a long table's repeated heads and feet
+    (it takes the caption from the head for the following pages, e.g. "(continued)",
+    and repeats the header rows).
+    Word doesn't need them, so we keep only the first head (with the caption and label),
+    the rows and the last foot, in a `table` with a `tabular`.
+
+    Parameters
+    ----------
+    text
+        Latex in which to convert the long tables
+
+    Returns
+    -------
+    :
+        `text`, with each `longtable` replaced by a `table`
+    """
+    begin = r"\begin{longtable}"
+    end = r"\end{longtable}"
+    while (start := text.find(begin)) != -1:
+        spec_start = start + len(begin)
+        spec_end = find_group_end(text, spec_start)
+        body_end = text.index(end, spec_end)
+        body = text[spec_end:body_end]
+
+        # The text before each of the heads' and feet's end markers,
+        # with the rows after the last one
+        parts = LONGTABLE_SECTION_END.split(body)
+        sections = dict(zip(parts[1::2], parts[0:-1:2]))
+        rows = parts[-1]
+
+        first_head = sections.get("firsthead", sections.get("head", ""))
+        last_foot = sections.get("lastfoot", sections.get("foot", ""))
+
+        caption_and_rest = get_first_group(first_head, "caption")
+        caption = ""
+        if caption_and_rest is not None:
+            caption, first_head = caption_and_rest
+
+        label_and_rest = get_first_group(first_head, "label")
+        label = ""
+        if label_and_rest is not None:
+            label, first_head = label_and_rest
+
+        # The row ends that followed the caption and label
+        first_head = re.sub(r"^\s*(\\tabularnewline|\\\\)", "", first_head)
+
+        table = "\n".join(
+            [
+                r"\begin{table}",
+                rf"\caption{{{caption}}}",
+                rf"\label{{{label}}}" if label else "",
+                rf"\begin{{tabular}}{text[spec_start:spec_end]}",
+                first_head.strip(),
+                rows.strip(),
+                last_foot.strip(),
+                r"\end{tabular}",
+                r"\end{table}",
+            ]
+        )
+        text = f"{text[:start]}{table}{text[body_end + len(end) :]}"
+
+    return text
+
+
 def rewrite_copernicus_macros(text: str) -> str:
     """
     Rewrite the Copernicus macros which pandoc doesn't understand
@@ -481,6 +583,8 @@ def prepare_latex_for_pandoc(
     labels, headings = parse_aux(aux_file)
 
     res = strip_comments(latex)
+    # Before numbering the captions, so the long tables' captions are numbered too
+    res = convert_longtables(res)
     res = rewrite_copernicus_macros(res)
     res = number_headings(res, headings)
     res = number_captions(res, labels)
@@ -569,7 +673,7 @@ def export_to_docx(  # noqa: PLR0913
     )
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    res = subprocess.run(  # noqa: S603 # inputs are ours
+    res = subprocess.run(  # inputs are ours
         [
             pandoc,
             str(pandoc_input),

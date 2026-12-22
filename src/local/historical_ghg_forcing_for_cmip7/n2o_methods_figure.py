@@ -99,9 +99,9 @@ TITLES = {
     # The empty last line is where the map's legend goes,
     # see plot_station_locations
     "locations": "Obs. locations\n",
-    "gm": "Obs. global-mean",
+    "gm": "Obs. global mean",
     "seasonality": "Obs. relative seasonality",
-    "gm-ext": "Extended global-mean",
+    "gm-ext": "Extended global mean",
     "lat-grad-eof": "Obs. lat. gradient EOFs",
     "lat-grad-pc-ext": "Extended lat. gradient PCs",
 }
@@ -145,8 +145,8 @@ so the panels are labelled in reading order.
   and has the most in it.
 - How many observations go into each bin, and where they were taken.
 - What the observations give for each component:
-  the global-mean, the seasonality and the latitudinal gradient's EOFs.
-- The global-mean and the latitudinal gradient's principal components,
+  the global mean, the seasonality and the latitudinal gradient's EOFs.
+- The global mean and the latitudinal gradient's principal components,
   extended back in time, which is where the method ends up.
   The latitudinal gradient goes on the right,
   so its legend (which sits beside it) has the edge of the figure to itself.
@@ -171,7 +171,12 @@ APPENDIX_TITLES = {
 APPENDIX_ROWS = (
     Row(
         panels=tuple(
-            Panel(name, aspect=MAP_ASPECT, projection=ccrs.PlateCarree())
+            Panel(
+                name,
+                aspect=MAP_ASPECT,
+                projection=ccrs.PlateCarree(),
+                colour_bar=True,
+            )
             for name in ("interpolated-most", "interpolated-least")
         ),
     ),
@@ -370,17 +375,12 @@ def generate_n2o_methods_figure(
         all_data_with_bins, interpolated_obs
     )
     for key in ["most", "least"]:
-        # No colour bar on these two: they are here to show where the input
-        # points are and how far the interpolation has to reach between them,
-        # which is a question about the shape of the field rather than about
-        # its values. A colour bar on a map is also the most expensive thing
-        # we can add, because a map's aspect ratio is fixed, so width taken
-        # from it costs it height too, and its whole row with it.
         plot_coverage_and_interpolated(
             input_data=all_data_with_bins,
             interpolated=interpolated_obs,
             year_month=most_least_coverage[key],
             ax=axes[f"interpolated-{key}"],
+            colour_bar_ax=axes[f"interpolated-{key}-colour-bar"],
         )
 
     global_mean_from_obs_network = xr.load_dataset(

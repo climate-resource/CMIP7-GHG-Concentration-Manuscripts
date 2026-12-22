@@ -469,14 +469,14 @@ class EquivalenceDataset:
 
     concentrations: pd.DataFrame
     """
-    The dataset's global-, annual-mean concentrations of the individual gases
+    The dataset's global annual mean concentrations of the individual gases
 
     One column per gas, indexed by (integer) year, in [UNITS][].
     """
 
     published: pd.DataFrame
     """
-    The dataset's published global-, annual-mean equivalent species
+    The dataset's published global annual mean equivalent species
 
     One column per equivalent species, indexed by (integer) year, in [UNITS][].
     """

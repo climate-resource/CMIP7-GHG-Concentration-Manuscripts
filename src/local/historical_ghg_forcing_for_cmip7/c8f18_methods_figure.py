@@ -79,7 +79,7 @@ SH_LAT = -45.0
 """Latitude which stands for the southern hemisphere in the hemispheric means"""
 
 TITLES = {
-    "gm-ext": "Extended\nglobal-mean",
+    "gm-ext": "Extended\nglobal mean",
     "lat-grad-pc-ext": "Extended\nlat. gradient PC",
     "lat-grad-eof": "Lat. gradient\nEOF",
 }

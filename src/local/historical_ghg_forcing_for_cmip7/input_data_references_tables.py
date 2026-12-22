@@ -6,7 +6,9 @@ in its `dependencies.db` (this is also what was written into the output files).
 Rather than write these out by hand for every gas,
 we read them from there, add the few sources the original run did not record
 and write the tables here.
-The build inlines them in the appendices in place of their tag.
+The build inlines them in the supplement in place of their tag.
+They are long tables, which break across pages
+(the supplement is ours to format, so it can load the `longtable` package).
 
 The gas names are written the way the manuscript's source text writes them
 (e.g. `C_2F_6`, `CFC-12`), so the manuscript's replacements
@@ -101,8 +103,10 @@ SOURCE_BIBKEYS: dict[str, tuple[str, ...]] = {
     "NOAA co2 in-situ": ("thoning_co2-in-situ_2024",),
     "NOAA ch4 surface-flask": ("lan_ch4-flask_2024",),
     "NOAA ch4 in-situ": ("thoning_ch4-in-situ_2024",),
-    # The reference AGAGE asks for, whichever of its networks the data is from
-    "AGAGE": ("prinn_ale-gage-agage_2000",),
+    # The reference AGAGE asks for, whichever of its networks the data is from,
+    # and the published dataset version closest to the data we used
+    # (see the methods)
+    "AGAGE": ("prinn_ale-gage-agage_2000", "prinn_agage-dataset_2025"),
     "AGAGE ALE": ("prinn_ale-gage-agage_2000",),
     "AGAGE GAGE": ("prinn_ale-gage-agage_2000",),
     "AGAGE Arnold et al. 2013": ("arnold_nf3_2013",),
@@ -158,7 +162,8 @@ SOURCE_BIBKEYS: dict[str, tuple[str, ...]] = {
     "Bauska et al., 2015": ("bauska_co2_2015",),
     "Bernard et al., 2006": ("bernard_n2o-firn_2006",),
     "Droste et al., 2020": ("droste_pfcs_2020",),
-    "EPICA": ("epica_edml-ch4_2006",),
+    # The data and the paper it supplements
+    "EPICA": ("epica_edml-ch4_2006", "epica_edml-coupling_2006"),
     # The original run recorded the paper's reference with the DOI of its dataset
     # (https://doi.org/10.15784/601693). We cite the paper.
     "Ghosh et al., 2023": ("ghosh_n2o_2023",),
@@ -204,6 +209,9 @@ SOURCES_NOT_IN_DEPENDENCIES_DB: dict[str, dict[str, tuple[str, ...]]] = {
     # PRIMAP-hist emissions, which the latitudinal gradient is regressed against
     "co2": {OTHER: ("gutschow_primap-hist-dataset_2024", "gutschow_primap-hist_2016")},
     "ch4": {OTHER: ("gutschow_primap-hist-dataset_2024", "gutschow_primap-hist_2016")},
+    # Part of the Ghosh et al. (2023) compilation (via Menking et al., 2025),
+    # the only part of it not otherwise in the list
+    "n2o": {OTHER: ("sowers_n2o-isotopes_2002",)},
 }
 """Bibtex keys of the sources which the original run used but did not record
 
@@ -226,12 +234,24 @@ class GasGroup:
     gases: tuple[str, ...]
     """The gases in the group, in the order of their rows"""
 
-    n_tables: int = 1
+    table_sizes: tuple[int, ...] | None = None
     """
-    Number of tables to split the group over
+    Number of gases in each of the tables to split the group over
 
-    A table can't be split over pages, so each has to fit on one.
+    If `None`, the group goes in one table.
+    The tables break across pages, so a table which is too long
+    for one page still works, but each table starts on a new page,
+    so it is tidiest to split the group where a table fills a page.
     """
+
+    def __post_init__(self) -> None:
+        """Check that the table sizes add up to the number of gases"""
+        if self.table_sizes is not None and sum(self.table_sizes) != len(self.gases):
+            msg = (
+                f"The table sizes of {self.name} ({self.table_sizes}) "
+                f"don't add up to its number of gases ({len(self.gases)})"
+            )
+            raise ValueError(msg)
 
 
 GAS_GROUPS = (
@@ -244,7 +264,9 @@ GAS_GROUPS = (
         name="cfc12-like",
         description="the gases processed like CFC-12",
         gases=CFC12_LIKE_GASES,
-        n_tables=2,
+        # C_2F_6 to CHCl_3 fill one page,
+        # Halon-1211 to SO_2F_2 run over two
+        table_sizes=(14, len(CFC12_LIKE_GASES) - 14),
     ),
     GasGroup(
         name="c4f10-like-and-c8f18",
@@ -429,10 +451,13 @@ def get_table(
     bibkeys_by_column: dict[str, dict[str, tuple[str, ...]]],
     caption: str,
     label: str,
-    placement: str,
 ) -> str:
     """
     Get the latex of a table
+
+    The table is a `longtable`, so it breaks across pages
+    (with its header repeated under a "(continued)" caption).
+    It isn't a float, so it goes where it is in the text.
 
     Parameters
     ----------
@@ -449,9 +474,6 @@ def get_table(
 
     label
         The table's label
-
-    placement
-        Where latex is allowed to put the table (e.g. `"t"`)
 
     Returns
     -------
@@ -470,41 +492,48 @@ def get_table(
         " & ".join(
             (
                 MANUSCRIPT_GAS_NAMES[gas],
-                *(
-                    rf"\raggedright {get_cite(bibkeys_by_column[gas][column])}"
-                    for column in columns
-                ),
+                *(get_cite(bibkeys_by_column[gas][column]) for column in columns),
             )
         )
         + r" \tabularnewline"
         for gas in gases
     ]
 
-    column_spec = "".join(f"p{{{COLUMN_WIDTHS[column]}}}" for column in columns)
+    # The font size is set per column, rather than around the whole table,
+    # so the caption keeps the size of the other captions.
+    column_spec = r">{\footnotesize}l" + "".join(
+        rf">{{\footnotesize\raggedright}}p{{{COLUMN_WIDTHS[column]}}}"
+        for column in columns
+    )
+    header = [
+        r"\tophline",
+        " & ".join(("Gas", *(COLUMN_HEADERS[c] for c in columns)))
+        + r" \tabularnewline",
+        r"\middlehline",
+    ]
 
     return "\n".join(
         [
-            rf"\begin{{table*}}[{placement}]",
+            rf"\begin{{longtable}}{{{column_spec}}}",
             r"\caption{",
             f"    {caption}",
             "}",
-            rf"\label{{{label}}}",
-            r"\footnotesize",
-            rf"\begin{{tabular}}{{l{column_spec}}}",
-            r"\tophline",
-            " & ".join(("Gas", *(COLUMN_HEADERS[c] for c in columns))) + r" \\",
-            r"\middlehline",
-            *(f"    {row}" for row in rows),
+            rf"\label{{{label}}} \tabularnewline",
+            *header,
+            r"\endfirsthead",
+            # Same number, no new entry in the list of tables
+            r"\caption[]{(continued).} \tabularnewline",
+            *header,
+            r"\endhead",
             r"\bottomhline",
-            r"\end{tabular}",
-            r"\end{table*}",
+            r"\endfoot",
+            *(f"    {row}" for row in rows),
+            r"\end{longtable}",
         ]
     )
 
 
-def get_group_tables(
-    group: GasGroup, bundle_dir: Path, first_placement: str = "t"
-) -> list[str]:
+def get_group_tables(group: GasGroup, bundle_dir: Path) -> list[str]:
     """
     Get the latex of the tables of a group of gases
 
@@ -516,11 +545,6 @@ def get_group_tables(
     bundle_dir
         Directory which holds the original run's bundle
 
-    first_placement
-        Where latex is allowed to put the group's first table
-
-        The others can go at the top of a page.
-
     Returns
     -------
     :
@@ -530,15 +554,16 @@ def get_group_tables(
         gas: get_bibkeys_by_column(gas, bundle_dir) for gas in group.gases
     }
 
-    # Split the gases as evenly as possible, keeping their order
-    n_per_table = -(-len(group.gases) // group.n_tables)
+    table_sizes = group.table_sizes or (len(group.gases),)
     res = []
-    for i in range(group.n_tables):
-        gases = group.gases[i * n_per_table : (i + 1) * n_per_table]
+    start = 0
+    for i, size in enumerate(table_sizes):
+        gases = group.gases[start : start + size]
+        start += size
 
         caption = f"References for the generation of {group.description}"
         label = f"tab:input-data-references-{group.name}"
-        if group.n_tables > 1:
+        if len(table_sizes) > 1:
             caption = (
                 f"{caption} ({MANUSCRIPT_GAS_NAMES[gases[0]]} "
                 f"to {MANUSCRIPT_GAS_NAMES[gases[-1]]})"
@@ -551,7 +576,6 @@ def get_group_tables(
                 bibkeys_by_column,
                 caption=f"{caption}.",
                 label=label,
-                placement=first_placement if i == 0 else "t",
             )
         )
 
@@ -586,20 +610,15 @@ def generate_input_data_references_tables(
         logger.info(f"Using existing {outfile}")
         return outfile
 
-    # The first table follows its appendix's heading,
-    # so (like the first figure of the other appendices)
-    # get latex to keep it after the heading, at the bottom of that page
-    # or at the top of the next, rather than floating it above the heading.
     tables = [
-        table
-        for i, group in enumerate(GAS_GROUPS)
-        for table in get_group_tables(
-            group, bundle_dir, first_placement="hbt!" if i == 0 else "t"
-        )
+        table for group in GAS_GROUPS for table in get_group_tables(group, bundle_dir)
     ]
 
     outfile.parent.mkdir(exist_ok=True, parents=True)
     logger.info(f"Writing {outfile}")
-    outfile.write_text("\n\n".join(tables) + "\n")
+    # The first table follows its section's heading,
+    # every other table starts on a new page
+    # (so no table starts with a few rows at the bottom of a page).
+    outfile.write_text("\n\n\\clearpage\n\n".join(tables) + "\n")
 
     return outfile

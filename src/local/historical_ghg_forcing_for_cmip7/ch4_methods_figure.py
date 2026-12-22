@@ -20,7 +20,7 @@ Both are drawn by the one function, because they are drawn from the same data.
 #   (Or keep the split, add another column)
 # - first PC optimisation with ice cores
 # - first PC constant before ice core overlap
-# - note that Law Dome is different lat on the extended global-mean panel
+# - note that Law Dome is different lat on the extended global mean panel
 
 from __future__ import annotations
 
@@ -62,6 +62,7 @@ from local.historical_ghg_forcing_for_cmip7.plotting import (
     add_network_group,
     get_decimal_year,
     get_interpolated_input_coverage_info,
+    label_emissions_unit,
     label_name,
     plot_coverage_and_interpolated,
     plot_global_mean_extension,
@@ -155,9 +156,9 @@ TITLES = {
     # The empty last lines are where the map's legend goes,
     # one per legend row (see MAP_LEGEND_NCOLS and plot_station_locations)
     "locations": "Obs. locations\n\n",
-    "gm": "Obs. global-mean",
+    "gm": "Obs. global mean",
     "seasonality": "Obs. relative seasonality",
-    "gm-ext": "Extended global-mean",
+    "gm-ext": "Extended global mean",
     "lat-grad-eof": "Obs. lat. gradient EOFs",
     "lat-grad-pc-ext": "Extended lat. gradient PCs",
 }
@@ -209,8 +210,8 @@ so the panels are labelled in reading order.
   and has the most in it.
 - How many observations go into each bin, and where they were taken.
 - What the observations give for each component:
-  the global-mean, the seasonality and the latitudinal gradient's EOFs.
-- The global-mean and the latitudinal gradient's principal components,
+  the global mean, the seasonality and the latitudinal gradient's EOFs.
+- The global mean and the latitudinal gradient's principal components,
   extended back in time, which is where the method ends up.
   The latitudinal gradient goes on the right,
   so its legend (which sits beside it) has the edge of the figure to itself.
@@ -237,7 +238,12 @@ APPENDIX_TITLES = {
 APPENDIX_ROWS = (
     Row(
         panels=tuple(
-            Panel(name, aspect=MAP_ASPECT, projection=ccrs.PlateCarree())
+            Panel(
+                name,
+                aspect=MAP_ASPECT,
+                projection=ccrs.PlateCarree(),
+                colour_bar=True,
+            )
             for name in ("interpolated-most", "interpolated-least")
         ),
     ),
@@ -760,17 +766,12 @@ def generate_ch4_methods_figure(  # noqa: PLR0913, PLR0915
         all_data_with_bins, interpolated_obs
     )
     for key in ["most", "least"]:
-        # No colour bar on these two: they are here to show where the input
-        # points are and how far the interpolation has to reach between them,
-        # which is a question about the shape of the field rather than about
-        # its values. A colour bar on a map is also the most expensive thing
-        # we can add, because a map's aspect ratio is fixed, so width taken
-        # from it costs it height too, and its whole row with it.
         plot_coverage_and_interpolated(
             input_data=all_data_with_bins,
             interpolated=interpolated_obs,
             year_month=most_least_coverage[key],
             ax=axes[f"interpolated-{key}"],
+            colour_bar_ax=axes[f"interpolated-{key}-colour-bar"],
         )
 
     global_mean_from_obs_network = xr.load_dataset(
@@ -853,7 +854,7 @@ def generate_ch4_methods_figure(  # noqa: PLR0913, PLR0915
             (
                 f"Law Dome (smoothed, {law_dome_lat:.2f}" + r"$^{\circ}$N)"
             ): law_dome_smoothed,
-            (f"EPICA ({epica_lat:.2f}" + r"$^{\circ}$N)"): epica,
+            (f"EPICA DML ({epica_lat:.2f}" + r"$^{\circ}$N)"): epica,
         },
     )
 
@@ -861,10 +862,11 @@ def generate_ch4_methods_figure(  # noqa: PLR0913, PLR0915
         lat_gradient_from_obs_network,
         primap_regression_data,
         # Over two lines, so it is no wider than the panel above it
-        timeseries_name=label_name("ch4 emissions of\ngeological origin"),
+        timeseries_name=label_name("ch4 emissions\n(excl. LULUCF)"),
         regression_info=regression_info,
         ax=axes["lat-grad-pc-emms"],
         x_unit="MtCH4 / yr",
+        x_unit_label=label_emissions_unit("Mt CH4/yr"),
     )
 
     primap_regression_years_l = get_ch4_primap_regression_years(

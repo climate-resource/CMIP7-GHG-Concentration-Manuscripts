@@ -182,7 +182,7 @@ REGION_COLOURS = {
 
 The hemispheres roughly follow the latitude colour map (north red, south blue),
 so they read the same way as the observation network drawn behind them.
-The global-mean is black: it sits between the two hemispheres,
+The global mean is black: it sits between the two hemispheres,
 and black is the one colour which contrasts with both of them
 and with every latitude in the colour map, whatever the reader's colour vision.
 
@@ -202,7 +202,7 @@ SOURCE_SEQUENCE_COLOURS = (
 """Colours for a panel whose series are named by the caller, in order
 
 Some panels are told what their series are at the call site: the sources
-which went into a global-mean, or the stretches an extended component was
+which went into a global mean, or the stretches an extended component was
 built from. Those names vary by gas, and some of them are built at run time,
 so there is nothing stable to key a colour off. They take these colours in
 the order the caller lists them instead.
@@ -328,7 +328,7 @@ can only speak about the marker shape.
 
 
 FIT_PERIOD_COLOUR = OKABE_ITO["reddish purple"]
-"""Colour to draw the years of a global-mean which came from a fit
+"""Colour to draw the years of a global mean which came from a fit
 
 The extension is one line, but not every part of it is the same kind of
 thing: some of it is a source, some of it is a fit, some of it is an
@@ -340,7 +340,7 @@ because those go to the extension itself and to the sources.
 """
 
 GLOBAL_MEAN_EXTENSION_LINE_WIDTH = 1.2
-"""Width of the lines in the extended global-mean panels
+"""Width of the lines in the extended global mean panels
 
 The same for every piece of the extension and for the sources,
 so that where a piece is drawn over the line it covers it exactly.
@@ -352,9 +352,9 @@ GLOBAL_MEAN_EXTENSION_ZORDERS = {
     "sources": 3.0,
     "pre-industrial": 5.0,
 }
-"""Order to draw the extended global-mean panels' pieces in, back to front
+"""Order to draw the extended global mean panels' pieces in, back to front
 
-The extended global-mean goes at the back,
+The extended global mean goes at the back,
 with the sources it was built from drawn over it dashed
 (see [GLOBAL_MEAN_EXTENSION_SOURCE_LINESTYLE][]),
 so it shows through the gaps wherever the two agree.
@@ -364,13 +364,13 @@ The pre-industrial value is a single point, so it goes on top of everything.
 """
 
 GLOBAL_MEAN_EXTENSION_SOURCE_LINESTYLE = "--"
-"""Line style of the sources in the extended global-mean panels
+"""Line style of the sources in the extended global mean panels
 
-Dashed, so the extended global-mean underneath shows through.
+Dashed, so the extended global mean underneath shows through.
 """
 
 ASSUMED_CONSTANT_COLOUR = "0.55"
-"""Colour to draw the years of a global-mean which are simply assumed
+"""Colour to draw the years of a global mean which are simply assumed
 
 Grey, because these years are not a measurement or a fit to one:
 they are the pre-industrial value, held for as long as we assume it held.
@@ -380,7 +380,7 @@ PRE_INDUSTRIAL_MARKER_MARGIN = 0.04
 """Room to leave under a pre-industrial marker, as a fraction of the panel"""
 
 PRE_INDUSTRIAL_COLOUR = "k"
-"""Colour to mark the pre-industrial value a global-mean is anchored to
+"""Colour to mark the pre-industrial value a global mean is anchored to
 
 Not on the colour cycle the sources are drawn from,
 because it is a single point rather than a source.
@@ -532,6 +532,46 @@ def label_name(ghg: str) -> str:
         res = res.replace(old, new)
 
     return res
+
+
+def label_emissions_unit(unit: str) -> str:
+    """
+    Write an emissions unit for an axis label, with the gas name as the text writes it
+
+    The emissions data's units name the gas the way the data does
+    (e.g. "kt CH2Cl2/yr", "kt CFC11/yr"),
+    so the label would otherwise lack subscripts and hyphens
+    (e.g. "kt CH$_2$Cl$_2$/yr", "kt CFC-11/yr").
+
+    Parameters
+    ----------
+    unit
+        Unit, of the form `"<mass> <gas>/<time>"`
+
+    Returns
+    -------
+    :
+        `unit`, with the gas written out as in [GHG_LABELS][]
+
+    Raises
+    ------
+    ValueError
+        `unit` isn't of the form `"<mass> <gas>/<time>"`,
+        or the gas isn't in [GHG_LABELS][]
+    """
+    try:
+        mass, rest = unit.split(" ", 1)
+        gas, time = rest.split("/")
+    except ValueError as exc:
+        msg = f"Expected a unit like 'kt CFC11/yr', received {unit=}"
+        raise ValueError(msg) from exc
+
+    gas_key = gas.strip().lower()
+    if gas_key not in GHG_LABELS:
+        msg = f"No label for the gas in {unit=} ({gas_key=})"
+        raise ValueError(msg)
+
+    return f"{mass} {GHG_LABELS[gas_key]}/{time.strip()}"
 
 
 def get_only_data_variable(ds: xr.Dataset) -> xr.DataArray:
@@ -1742,10 +1782,15 @@ def plot_coverage_and_interpolated(
     interpolated: xr.Dataset,
     year_month: tuple[int, int],
     ax: matplotlib.axes.Axes,
+    colour_bar_ax: matplotlib.axes.Axes | None = None,
     # return type hint is wrong
 ) -> None:
     """
     Plot the interpolated values and the coverage of input data
+
+    If `colour_bar_ax` is given, a colour bar for the interpolated values
+    is drawn in it, labelled with their units
+    (Luke Western couldn't tell what the colours showed without one).
     """
     ax.coastlines(linewidth=0.4, color="0.3", zorder=2.0)
     ax.set_global()
@@ -1804,6 +1849,14 @@ def plot_coverage_and_interpolated(
     # Same as the locations map, so all the maps are the same shape
     ax.set_ylim(LAT_AXIS_LIMITS)
 
+    if colour_bar_ax is not None:
+        add_colour_bar(
+            ax.figure,
+            mesh,
+            cax=colour_bar_ax,
+            label=f"[{interpolated_ym_da.attrs['units']}]",
+        )
+
     return mesh
 
 
@@ -1860,7 +1913,7 @@ def get_ticks_with_ends(
 
 def plot_global_mean_from_obs_network(gm: xr.Dataset, ax: matplotlib.axes.Axes) -> None:
     """
-    Plot global-mean derived from the observation network
+    Plot global mean derived from the observation network
 
     The first year is labelled, because when the observations start
     is the thing about this panel which differs most from gas to gas.
@@ -1870,7 +1923,7 @@ def plot_global_mean_from_obs_network(gm: xr.Dataset, ax: matplotlib.axes.Axes) 
     ax.scatter(
         years,
         gm_da.values.squeeze(),
-        # The same colour the extended global-mean takes in its own panel:
+        # The same colour the extended global mean takes in its own panel:
         # one quantity, one colour.
         color=SOURCE_SEQUENCE_COLOURS[0],
         s=4,
@@ -2018,12 +2071,14 @@ def plot_lat_gradient_pieces_from_obs_network(
     """
     da_pcs = lat_gradient_info[pcs_name]
     pdf_pcs = da_pcs.to_pandas().stack().rename("value").to_frame().reset_index()
+    # Renamed so that seaborn's legend title is "PC" rather than "eof"
+    pdf_pcs = pdf_pcs.rename(columns={"eof": "PC"})
     sns.scatterplot(
         pdf_pcs,
         x="year",
         y="value",
-        hue="eof",
-        palette=eof_palette(pdf_pcs["eof"].unique()),
+        hue="PC",
+        palette=eof_palette(pdf_pcs["PC"].unique()),
         ax=axes["pcs"],
     )
     axes["pcs"].set_ylabel(f"[{da_pcs.attrs['units']}]", fontsize="small")
@@ -2094,15 +2149,27 @@ def sine_latitude_inverse(
     return np.rad2deg(np.arcsin(sine))
 
 
+AREA_WEIGHTED_LATITUDE_TICKS = np.array([90.0, 30.0, 0.0, -30.0, -90.0])
+"""Ticks of the area-weighted latitude axes [degrees north]
+
+Rather than [LATITUDE_KEY][]: these ticks are evenly spaced on the axis
+(sin 30 degrees is a half), but their values aren't,
+which shows that the axis isn't linear in latitude.
+There isn't room for labels at both 60 and 90 degrees,
+which on this axis are close together.
+"""
+
+
 def set_area_weighted_latitude_axis(ax: matplotlib.axes.Axes) -> None:
     """
     Space the y-axis of `ax` by area, rather than by degree of latitude
 
     The axis is spaced by sine of latitude (see [sine_latitude][]),
     so equal heights on it cover equal areas of the Earth's surface.
-    The ticks are still in degrees, at [LATITUDE_KEY][],
-    so it reads like the other latitude axes
-    (the captions say that the spacing is by sine of latitude).
+    The ticks are still in degrees (see [AREA_WEIGHTED_LATITUDE_TICKS][]),
+    evenly spaced on the axis but not in value,
+    which makes it clear that the axis isn't linear in latitude
+    (the captions also say that the spacing is by sine of latitude).
 
     The limits are fixed at the poles,
     which also stops matplotlib adding margins past them
@@ -2115,7 +2182,10 @@ def set_area_weighted_latitude_axis(ax: matplotlib.axes.Axes) -> None:
     """
     ax.set_yscale("function", functions=(sine_latitude, sine_latitude_inverse))
     ax.set_ylim(-90.0, 90.0)
-    ax.set_yticks(LATITUDE_KEY)
+    # A locator rather than set_yticks, which would also change the limits
+    ax.yaxis.set_major_locator(
+        matplotlib.ticker.FixedLocator(AREA_WEIGHTED_LATITUDE_TICKS)
+    )
     ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
 
 
@@ -2145,12 +2215,14 @@ def plot_lat_gradient_eofs(
         `ax`
     """
     pdf_eofs = da_eofs.to_pandas().stack().rename("value").to_frame().reset_index()
+    # Renamed so that seaborn's legend title is "EOF" rather than "eof"
+    pdf_eofs = pdf_eofs.rename(columns={"eof": "EOF"})
     sns.scatterplot(
         pdf_eofs,
         x="value",
         y="lat",
-        hue="eof",
-        palette=eof_palette(pdf_eofs["eof"].unique()),
+        hue="EOF",
+        palette=eof_palette(pdf_eofs["EOF"].unique()),
         ax=ax,
     )
     # Set on the points themselves rather than passed to seaborn,
@@ -2400,6 +2472,9 @@ def add_break_lines_and_setup(  # noqa: PLR0913
             ax.set_xticks(thin_ticks(ax.get_xticks(), max_ticks=max_ticks_per_half))
             ax.set_xlim(x_limits)
 
+    ensure_min_ticks_per_half(ax_left, at="right")
+    ensure_min_ticks_per_half(ax_right, at="left")
+
     d = 0.015  # how big to make the diagonal lines in axes coordinates
     # arguments to pass plot, just so we don't keep repeating them
     kwargs = dict(transform=ax_left.transAxes, color="k", clip_on=False)
@@ -2409,6 +2484,69 @@ def add_break_lines_and_setup(  # noqa: PLR0913
     kwargs.update(transform=ax_right.transAxes)  # switch to the bottom axes
     ax_right.plot((-d, +d), (1 - d, 1 + d), **kwargs)
     ax_right.plot((-d, +d), (-d, +d), **kwargs)
+
+
+def ensure_min_ticks_per_half(
+    ax: matplotlib.axes.Axes,
+    at: str,
+    min_ticks: int = 2,
+    keep_clear: float = 0.06,
+    snap_within: float = 0.01,
+) -> None:
+    """
+    Give a half of a broken axis `min_ticks` x ticks, as few as possible beyond that
+
+    With only one tick, a half's scale can't be read off it
+    (Andy Menking's comment on the co-author draft).
+    The halves are narrow, so any more ticks than needed
+    tend to run into each other, at which point the figure layout
+    drops every other label (which can leave a half with only one).
+    So we use the largest round step (1, 2, 2.5 or 5 times a power of ten)
+    which still puts `min_ticks` ticks inside the half, clear of the break.
+    A tick just past the half's far end counts too, but it is moved to the far end
+    rather than the half being extended to it
+    (e.g. a half which starts in year 1 gets a tick at year 1, not at year 0).
+
+    Parameters
+    ----------
+    ax
+        Half of a broken axis
+
+    at
+        Which end of `ax` the break is at, `"left"` or `"right"`
+
+    min_ticks
+        Fewest ticks the half should have
+
+    keep_clear
+        How much of the axis to keep clear of ticks next to the break,
+        as a fraction of the axis' range (see [clear_ticks_near_break][])
+
+    snap_within
+        Furthest past the half's far end a tick can be
+        and still be moved to the far end, as a fraction of the axis' range
+    """
+    x_min, x_max = ax.get_xlim()
+    x_range = x_max - x_min
+    # The break's end has to stay where it is, only the far end can move
+    if at == "left":
+        lower, upper = x_min + keep_clear * x_range, x_max + snap_within * x_range
+    else:
+        lower, upper = x_min - snap_within * x_range, x_max - keep_clear * x_range
+
+    largest_power = int(np.floor(np.log10(x_range)))
+    steps = [
+        multiple * 10.0**power
+        for power in range(largest_power, -1, -1)
+        for multiple in (5.0, 2.5, 2.0, 1.0)
+    ]
+    for step in steps:
+        ticks = np.arange(np.ceil(lower / step) * step, upper + step * 1e-6, step)
+        if ticks.size >= min_ticks:
+            ax.set_xticks(np.clip(ticks, x_min, x_max))
+            # set_xticks resets the limits, so set them again
+            ax.set_xlim(x_min, x_max)
+            return
 
 
 def clear_ticks_near_break(
@@ -2521,12 +2659,12 @@ def plot_global_mean_extension(  # noqa: PLR0913
     fit_period: tuple[int, int] | None = None,
 ) -> None:
     """
-    Plot global-mean derived from the observation network
+    Plot global mean derived from the observation network
 
     Parameters
     ----------
     gm
-        Extended global-mean
+        Extended global mean
 
     ax_left
         Left half of the broken axis
@@ -2561,9 +2699,9 @@ def plot_global_mean_extension(  # noqa: PLR0913
     gm_years = gm_da["year"].values.squeeze()
     gm_values = gm_da.values.squeeze()
 
-    # The extended global-mean is the panel's subject and the sources are what
+    # The extended global mean is the panel's subject and the sources are what
     # it was built from, so it takes the first colour and they follow it.
-    extended_label = "Extended global-mean"
+    extended_label = "Extended global mean"
     palette = source_sequence_palette([extended_label, *input_sources])
 
     gm_masks = split_masks_at_year(gm_years, split_year)
@@ -2596,7 +2734,7 @@ def plot_global_mean_extension(  # noqa: PLR0913
                 # s=30,
             )
 
-    # Everything the panel draws, so that neither the extended global-mean
+    # Everything the panel draws, so that neither the extended global mean
     # nor any one source can be left hanging outside the limits.
     auto_set_split_axis_y_limits(
         [ax_left, ax_right],
@@ -2775,12 +2913,19 @@ def plot_pc_timeseries_regression(  # noqa: PLR0913
     regression_info: dict[str, tuple[float, str]],
     ax: matplotlib.axes.Axes,
     x_unit: str,
+    x_unit_label: str | None = None,
     pcs_key: str = "principal-components",
     eof: int = 0,
     ur=openscm_units.unit_registry,
 ) -> None:
     """
     Plot the regression between a PC and a timeseries
+
+    `x_unit` is the unit the timeseries is converted to,
+    so it must be a unit `ur` understands.
+    `x_unit_label` is how it is written in the axis label
+    (e.g. with the gas name formatted, see [label_emissions_unit][]).
+    If not given, `x_unit` is used as is.
     """
     pc_da = lat_grad_info[pcs_key].sel(eof=eof)
 
@@ -2827,7 +2972,10 @@ def plot_pc_timeseries_regression(  # noqa: PLR0913
     ax.set_xlim(xlim)
     ax.set_ylim(ylim)
 
-    ax.set_xlabel(f"{timeseries_name} [{x_unit}]", fontsize="small")
+    if x_unit_label is None:
+        x_unit_label = x_unit
+
+    ax.set_xlabel(f"{timeseries_name} [{x_unit_label}]", fontsize="small")
     # Units only, like the other panels: the panel's title says which PC it is,
     # and a longer label is taller than the panel it labels
     ax.set_ylabel(f"[{pc_units}]", fontsize="small")
@@ -2929,7 +3077,7 @@ def plot_pcs_extended(  # noqa: PLR0913
             )
             for eof in eofs
         )
-        labels.extend(f"EOF {eof}" for eof in eofs)
+        labels.extend(f"PC {eof}" for eof in eofs)
 
     add_legend_beside_broken_panel(ax_left, ax_right, handles, labels)
 

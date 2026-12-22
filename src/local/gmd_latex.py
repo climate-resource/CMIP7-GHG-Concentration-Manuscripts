@@ -698,7 +698,553 @@ def inline_files(
     return res
 
 
-def assemble_main_tex(  # noqa: PLR0913, PLR0915
+LABEL = re.compile(r"\\label\{([^}]*)\}")
+"""A label"""
+
+REF = re.compile(r"\\ref\{([^}]*)\}")
+"""A reference to a label"""
+
+AUX_NEWLABEL = re.compile(r"^\\newlabel\{([^}]*)\}\{\{([^}]*)\}")
+"""A label and its number in a `.aux` file"""
+
+UNDEFINED_REFERENCE = re.compile(
+    r"LaTeX Warning: Reference `([^']*)' on page \S+ undefined"
+)
+"""latex's warning about a reference to a label it doesn't know"""
+
+
+def get_defined_labels(text: str) -> set[str]:
+    """
+    Get the labels defined in latex, outside of comments
+
+    Parameters
+    ----------
+    text
+        Latex to search
+
+    Returns
+    -------
+    :
+        The labels defined in `text`
+    """
+    return {
+        match.group(1)
+        for line in text.splitlines()
+        for match in LABEL.finditer(split_comment(line)[0])
+    }
+
+
+def read_aux_labels(aux_file: Path) -> dict[str, str]:
+    """
+    Read the number latex gave each label from a `.aux` file
+
+    Parameters
+    ----------
+    aux_file
+        `.aux` file written by latex
+
+    Returns
+    -------
+    :
+        The number of each label (e.g. `{"fig:methods-co2": "3"}`)
+    """
+    res = {}
+    for line in aux_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        if match := AUX_NEWLABEL.match(line):
+            key, number = match.groups()
+            if not key.endswith("@cref"):
+                res[key] = number
+
+    return res
+
+
+def read_aux_citations(aux_file: Path) -> tuple[str, ...]:
+    """
+    Read the keys of the references cited in a document from its `.aux` file
+
+    Parameters
+    ----------
+    aux_file
+        `.aux` file written by latex
+
+    Returns
+    -------
+    :
+        The cited keys, sorted, each once
+    """
+    res = set()
+    for line in aux_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith(r"\citation{"):
+            res.update(
+                key.strip()
+                for key in line.removeprefix(r"\citation{").removesuffix("}").split(",")
+                if key.strip()
+            )
+
+    return tuple(sorted(res))
+
+
+def add_nocite(text: str, keys: Sequence[str]) -> str:
+    r"""
+    Add references to the reference list without citing them in the text
+
+    Done with `\nocite`, just before the bibliography.
+
+    Parameters
+    ----------
+    text
+        Latex of the document (based on Copernicus' template)
+
+    keys
+        Keys of the references to add
+
+    Returns
+    -------
+    :
+        `text`, with the `\nocite`
+    """
+    if not keys:
+        return text
+
+    bibliography_style = "\n\\bibliographystyle{copernicus}\n"
+    if text.count(bibliography_style) != 1:
+        msg = r"Expected exactly one \bibliographystyle{copernicus} line in the text"
+        raise AssertionError(msg)
+
+    nocite = "\n".join(
+        [
+            "",
+            "% References cited in the supplement,",
+            "% so that those which are only cited there are in this reference list too",
+            "% (added by the build, see `add_nocite` in src/local/gmd_latex.py)",
+            rf"\nocite{{{','.join(keys)}}}",
+        ]
+    )
+
+    return text.replace(bibliography_style, f"{nocite}{bibliography_style}")
+
+
+def resolve_external_refs(text: str, external_labels: Mapping[str, str]) -> str:
+    r"""
+    Replace references to labels in another document with their numbers
+
+    This is how the main text and the supplement refer to each other.
+    Each is written with plain `\ref{...}`,
+    then the references to labels in the other document
+    are replaced with the numbers latex gave those labels when compiling it.
+    Unlike latex's `xr` package, this leaves no dependency between the documents
+    (Copernicus wants the main text as a single file).
+
+    References in comments are left as they are.
+
+    Parameters
+    ----------
+    text
+        Latex in which to resolve references
+
+    external_labels
+        Number of each label in the other document
+
+    Returns
+    -------
+    :
+        `text`, with each reference to a label in `external_labels`
+        replaced by its number
+    """
+
+    def resolve(match: re.Match[str]) -> str:
+        return external_labels.get(match.group(1), match.group(0))
+
+    res_l = []
+    for line in text.splitlines():
+        before_comment, comment = split_comment(line)
+        res_l.append(f"{REF.sub(resolve, before_comment)}{comment}")
+
+    return "\n".join(res_l)
+
+
+def check_no_shared_labels(
+    labels_a: set[str], labels_b: set[str], names: tuple[str, str]
+) -> None:
+    """
+    Check that no label is defined in two documents which refer to each other
+
+    Otherwise a reference to it could silently point to the wrong one.
+
+    Parameters
+    ----------
+    labels_a
+        Labels defined in the first document
+
+    labels_b
+        Labels defined in the second document
+
+    names
+        Names of the documents, for the error message
+
+    Raises
+    ------
+    AssertionError
+        A label is defined in both documents
+    """
+    shared = sorted(labels_a & labels_b)
+    if shared:
+        msg = (
+            f"These labels are defined in both the {names[0]} "
+            f"and the {names[1]}: {shared}"
+        )
+        raise AssertionError(msg)
+
+
+def check_no_undefined_references(log_file: Path) -> None:
+    """
+    Check that latex knew every label that was referred to
+
+    Parameters
+    ----------
+    log_file
+        Log file written by latex's last pass
+
+    Raises
+    ------
+    AssertionError
+        latex warned about references to labels it doesn't know
+        (i.e. labels defined in neither the document nor the one it refers to)
+    """
+    log = log_file.read_text(encoding="utf-8", errors="replace")
+    undefined = sorted(set(UNDEFINED_REFERENCE.findall(log)))
+    if undefined:
+        msg = (
+            f"References to undefined labels in {log_file.with_suffix('.tex').name}: "
+            f"{undefined}. "
+            "They are defined in neither this document nor the one it refers to."
+        )
+        raise AssertionError(msg)
+
+
+def finish_tex(  # noqa: PLR0913
+    res: str,
+    *,
+    collector: ValueCheckCollector,
+    latex_main: Path,
+    replacements: Path,
+    references_bib_file: Path,
+    copernicus_template_dir: Path,
+    figure_files: Sequence[tuple[str, Path]] = (),
+    files_to_inline: Sequence[tuple[str, Path]] = (),
+    files_to_inline_if_tagged: Sequence[tuple[str, Path]] = (),
+    external_labels: Mapping[str, str] | None = None,
+    extra: Sequence[Path] = (),
+    auxiliary: Sequence[Path] = (),
+) -> Path:
+    r"""
+    Finish assembled latex and write it, with everything latex needs, to the build
+
+    The files to inline and the figures go in place of their tags,
+    the result is checked (no tags left over, Copernicus' style),
+    references to the other document are resolved
+    and then our replacements are applied.
+
+    Parameters
+    ----------
+    res
+        Assembled latex
+
+    collector
+        Collector of the value check comments, used to read the files
+
+    latex_main
+        Path in which to write the latex
+
+        Everything latex needs to compile it
+        (the template's class and style files, the bibliography, the figures)
+        is copied next to it.
+
+    replacements
+        YAML file of replacements to apply to the latex
+
+    references_bib_file
+        Bibtex references file
+
+    copernicus_template_dir
+        Directory in which Copernicus' latex template was extracted
+
+    figure_files
+        Tag to replace and the figure to replace it with, for each figure
+
+        Figures whose tag is not in the text are skipped.
+
+    files_to_inline
+        Tag to replace and the file to inline in its place, for each file
+
+        Every tag must be in the text.
+
+    files_to_inline_if_tagged
+        As `files_to_inline`, except files whose tag is not in the text are skipped
+
+    external_labels
+        Number of each label in the document this one refers to,
+        see [resolve_external_refs][]
+
+    extra
+        Files to copy into the build directory, with replacements applied,
+        but not include in the latex (for latex's `\input` or `\include`)
+
+    auxiliary
+        Files to copy into the build directory without any processing
+
+    Returns
+    -------
+    :
+        `latex_main`
+
+    Raises
+    ------
+    AssertionError
+        Two figures would land at the same path in the build directory
+    """
+    figure_specs = pass_figure_specs(list(figure_files))
+
+    # Before any other replacements,
+    # so the inlined files get the same replacements as the rest of the text
+    # (including the figure replacements, as they can include figures).
+    res = inline_files(res, list(files_to_inline), collector=collector)
+    res = inline_files(
+        res,
+        [
+            (tag, full_path)
+            for tag, full_path in files_to_inline_if_tagged
+            if tag_in_text(tag, res)
+        ],
+        collector=collector,
+    )
+
+    latex_dir = latex_main.parent
+    latex_dir.mkdir(exist_ok=True, parents=True)
+
+    seen = set()
+    for fs in figure_specs:
+        # Otherwise every figure we are given ends up in the build,
+        # whether the text uses it or not.
+        if not tag_in_text(fs.tag_to_replace, res):
+            continue
+
+        dest = latex_dir / fs.full_path.name
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        if dest in seen:
+            msg = f"Multiple figure files will land at {dest!r}"
+            raise AssertionError(msg)
+
+        shutil.copy2(fs.full_path, dest)
+        seen.add(dest)
+        res = replace_tag(res, fs.tag_to_replace, str(dest.relative_to(latex_dir)))
+
+    # The figure check first, as its message is more specific
+    check_no_unreplaced_figure_tags(res)
+    check_no_unreplaced_tags(res)
+    # Before resolving the references to the other document,
+    # as the style check looks for `\ref`
+    check_copernicus_style(res)
+
+    if external_labels:
+        res = resolve_external_refs(res, external_labels)
+
+    replacements_map = yaml.safe_load(replacements.read_text())
+    res = apply_replacements(res, replacements_map)
+
+    with open(latex_main, "w") as fh:
+        fh.write(res)
+
+    remove_stale_latex_artifacts(latex_main)
+
+    copy_template_files(template_dir=copernicus_template_dir, build_dir=latex_dir)
+    shutil.copy2(references_bib_file, latex_dir / references_bib_file.name)
+
+    for extra_file in extra:
+        raw = collector.read_text(extra_file)
+        mapped = apply_replacements(raw, replacements_map)
+        (latex_dir / extra_file.name).write_text(mapped)
+
+    for auxiliary_file in auxiliary:
+        shutil.copy2(auxiliary_file, latex_dir / auxiliary_file.name)
+
+    return latex_main
+
+
+SUPPLEMENT_TEMPLATE = r"""% The Supplementary Material.
+% Copernicus publishes the supplement as the PDF we give them,
+% so (unlike the main text) this doesn't have to follow their template exactly.
+% We still use their class, so the supplement looks like the main text.
+\documentclass[gmd, manuscript]{copernicus}
+
+% So the references tables can break across pages
+\usepackage{longtable}
+% Make long tables look like Copernicus' tables in manuscript mode:
+% left aligned, with a left-aligned caption as wide as the text,
+% in the same style as the other captions ("Table S1." in bold),
+% rather than the default ("Table S1:", centred).
+% The class loads the caption package (via subfig),
+% which takes over long tables' captions, hence \captionsetup.
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup[longtable]{
+  font=small,
+  labelfont=bf,
+  labelsep=period,
+  justification=justified,
+  singlelinecheck=false,
+}
+
+\begin{document}
+
+\title{TEXT}
+\runningtitle{TEXT}
+\runningauthor{TEXT}
+
+% @author-start@
+
+% @affiliation-start@
+
+\maketitle
+
+% Number everything with an S prefix (S1, S2, ...),
+% so it can't be confused with the numbers in the main text.
+% Figures and tables are counted through the whole supplement.
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+% Unique hyperlink targets
+\renewcommand{\theHsection}{S\arabic{section}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
+\renewcommand{\theHtable}{S\arabic{table}}
+
+% @supplement-start@
+
+\bibliographystyle{copernicus}
+\bibliography{example.bib}
+
+\end{document}
+"""
+"""Template of the supplement
+
+The pieces go after the tags, as in Copernicus' template for the main text.
+"""
+
+
+def assemble_supplement_tex(  # noqa: PLR0913
+    *,
+    supplement: Sequence[Path],
+    replacements: Path,
+    metadata: Path,
+    references_bib_file: Path,
+    copernicus_template_dir: Path,
+    build_dir: Path,
+    figure_files: Sequence[tuple[str, Path]] = (),
+    files_to_inline: Sequence[tuple[str, Path]] = (),
+    files_to_inline_if_tagged: Sequence[tuple[str, Path]] = (),
+    external_labels: Mapping[str, str] | None = None,
+    collector: ValueCheckCollector | None = None,
+) -> tuple[Path, ValueCheckCollector]:
+    r"""
+    Assemble the supplement's `supplement.tex` in the build directory
+
+    The supplement has the same title (prefixed with "Supplement of")
+    and authors as the main text and its own reference list.
+    See [SUPPLEMENT_TEMPLATE][] for its numbering.
+
+    Parameters
+    ----------
+    supplement
+        Files which make up the supplement, in order (with their own headers)
+
+    replacements
+        YAML file of replacements to apply to the assembled latex
+
+    metadata
+        The manuscript's metadata file (title, authors, affiliations)
+
+    references_bib_file
+        Bibtex references file
+
+    copernicus_template_dir
+        Directory in which Copernicus' latex template was extracted
+
+    build_dir
+        Directory in which to build
+        (`supplement.tex` goes in its `latex-supplement` sub-directory)
+
+    figure_files
+        Tag to replace and the figure to replace it with, for each figure
+
+        Figures whose tag is not in the text are skipped.
+
+    files_to_inline
+        Tag to replace and the file to inline in its place, for each file
+
+        Every tag must be in the text.
+
+    files_to_inline_if_tagged
+        As `files_to_inline`, except files whose tag is not in the text are skipped
+
+    external_labels
+        Number of each label in the main text,
+        see [resolve_external_refs][]
+
+    collector
+        Collector of the value check comments to add to.
+        If not supplied, a new one is created.
+
+    Returns
+    -------
+    :
+        Path to `supplement.tex`
+        and the collector of the value check comments in everything which went into it
+    """
+    if collector is None:
+        collector = ValueCheckCollector(root=REPO_ROOT)
+
+    with open(metadata, "rb") as fh:
+        metadata_values = tomllib.load(fh)
+
+    supplement_metadata = copy.deepcopy(metadata_values)
+    supplement_metadata["title_info"]["title"] = (
+        f"Supplementary Material of: {metadata_values['title_info']['title']}"
+    )
+    res = do_basic_replacements(
+        SUPPLEMENT_TEMPLATE,
+        supplement_metadata,
+        references_bib_stem=references_bib_file.stem,
+    )
+    res = insert_author_list_and_affiliations(
+        res, supplement_metadata, metadata_file=metadata
+    )
+
+    supplement_text = "\n\n".join(
+        f"{get_source_file_str(sf)}\n{collector.read_text(sf)}" for sf in supplement
+    )
+    res = insert_after_tag(res, supplement_text, tag="@supplement-start@")
+
+    latex_main = finish_tex(
+        res,
+        collector=collector,
+        latex_main=build_dir / "latex-supplement" / "supplement.tex",
+        replacements=replacements,
+        references_bib_file=references_bib_file,
+        copernicus_template_dir=copernicus_template_dir,
+        figure_files=figure_files,
+        files_to_inline=files_to_inline,
+        files_to_inline_if_tagged=files_to_inline_if_tagged,
+        external_labels=external_labels,
+    )
+
+    return latex_main, collector
+
+
+def assemble_main_tex(  # noqa: PLR0913
     *,
     abstract: Path,
     introduction: Path,
@@ -720,14 +1266,18 @@ def assemble_main_tex(  # noqa: PLR0913, PLR0915
     figure_files: Sequence[tuple[str, Path]] = (),
     files_to_inline: Sequence[tuple[str, Path]] = (),
     files_to_inline_if_tagged: Sequence[tuple[str, Path]] = (),
-) -> tuple[Path, ValueCheckCollector]:
+    external_labels: Mapping[str, str] | None = None,
+    nocite_keys: Sequence[str] = (),
+    collector: ValueCheckCollector | None = None,
+) -> tuple[Path, Path, ValueCheckCollector]:
     r"""
     Assemble the manuscript's `main.tex` in the build directory
 
     The pieces are put into Copernicus' template,
-    the figures and the files to inline go in place of their tags,
-    the result is checked (no tags left over, Copernicus' style)
-    and then our replacements are applied.
+    then finished by [finish_tex][]
+    (the figures and the files to inline go in place of their tags,
+    the result is checked, references to the supplement are resolved
+    and our replacements are applied).
     Everything latex needs to compile `main.tex`
     (the template's class and style files, the bibliography, the figures)
     is copied next to it.
@@ -805,6 +1355,19 @@ def assemble_main_tex(  # noqa: PLR0913, PLR0915
     files_to_inline_if_tagged
         As `files_to_inline`, except files whose tag is not in the text are skipped
 
+    external_labels
+        Number of each label in the supplement,
+        see [resolve_external_refs][]
+
+    nocite_keys
+        Keys of references to add to the reference list
+        without citing them in the text (e.g. those cited in the supplement),
+        see [add_nocite][]
+
+    collector
+        Collector of the value check comments to add to.
+        If not supplied, a new one is created.
+
     Returns
     -------
     :
@@ -816,8 +1379,8 @@ def assemble_main_tex(  # noqa: PLR0913, PLR0915
     AssertionError
         Two figures would land at the same path in the build directory
     """
-    collector = ValueCheckCollector(root=REPO_ROOT)
-    figure_specs = pass_figure_specs(list(figure_files))
+    if collector is None:
+        collector = ValueCheckCollector(root=REPO_ROOT)
 
     with open(metadata, "rb") as fh:
         metadata_values = tomllib.load(fh)
@@ -881,19 +1444,7 @@ def assemble_main_tex(  # noqa: PLR0913, PLR0915
         res, acknowledgements, tag="@acknowledgements-start@", collector=collector
     )
 
-    # Before any other replacements,
-    # so the inlined files get the same replacements as the rest of the text
-    # (including the figure replacements, as they can include figures).
-    res = inline_files(res, list(files_to_inline), collector=collector)
-    res = inline_files(
-        res,
-        [
-            (tag, full_path)
-            for tag, full_path in files_to_inline_if_tagged
-            if tag_in_text(tag, res)
-        ],
-        collector=collector,
-    )
+    res = add_nocite(res, nocite_keys)
 
     markdown_dir = build_dir / "markdown"
     markdown_dir.mkdir(exist_ok=True, parents=True)
@@ -901,49 +1452,19 @@ def assemble_main_tex(  # noqa: PLR0913, PLR0915
     with open(author_markdown_out_file, "w", encoding="utf-8") as fh:
         fh.write(authors_to_markdown(metadata_values))
 
-    latex_dir = build_dir / "latex"
-    latex_dir.mkdir(exist_ok=True, parents=True)
-
-    seen = set()
-    for fs in figure_specs:
-        # Otherwise every figure we are given ends up in the build,
-        # whether the text uses it or not.
-        if not tag_in_text(fs.tag_to_replace, res):
-            continue
-
-        dest = latex_dir / fs.full_path.name
-        dest.parent.mkdir(exist_ok=True, parents=True)
-        if dest in seen:
-            msg = f"Multiple figure files will land at {dest!r}"
-            raise AssertionError(msg)
-
-        shutil.copy2(fs.full_path, dest)
-        seen.add(dest)
-        res = replace_tag(res, fs.tag_to_replace, str(dest.relative_to(latex_dir)))
-
-    # The figure check first, as its message is more specific
-    check_no_unreplaced_figure_tags(res)
-    check_no_unreplaced_tags(res)
-    check_copernicus_style(res)
-
-    replacements_map = yaml.safe_load(replacements.read_text())
-    res = apply_replacements(res, replacements_map)
-
-    latex_main = latex_dir / "main.tex"
-    with open(latex_main, "w") as fh:
-        fh.write(res)
-
-    remove_stale_latex_artifacts(latex_main)
-
-    copy_template_files(template_dir=copernicus_template_dir, build_dir=latex_dir)
-    shutil.copy2(references_bib_file, latex_main.parent / references_bib_file.name)
-
-    for extra_file in extra:
-        raw = collector.read_text(extra_file)
-        mapped = apply_replacements(raw, replacements_map)
-        (latex_dir / extra_file.name).write_text(mapped)
-
-    for auxiliary_file in auxiliary:
-        shutil.copy2(auxiliary_file, latex_main.parent / auxiliary_file.name)
+    latex_main = finish_tex(
+        res,
+        collector=collector,
+        latex_main=build_dir / "latex" / "main.tex",
+        replacements=replacements,
+        references_bib_file=references_bib_file,
+        copernicus_template_dir=copernicus_template_dir,
+        figure_files=figure_files,
+        files_to_inline=files_to_inline,
+        files_to_inline_if_tagged=files_to_inline_if_tagged,
+        external_labels=external_labels,
+        extra=extra,
+        auxiliary=auxiliary,
+    )
 
     return latex_main, author_markdown_out_file, collector

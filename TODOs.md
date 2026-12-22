@@ -30,6 +30,18 @@ Paths are relative to `manuscripts/scenario-ghg-forcing-for-cmip7/` unless state
 - [ ] Check that Jarmo's paper does indeed describe historical emissions and sources (search for "last dataset we use is the historical emissions used for harmonising")
 - [ ] Add Claire/Simon to acknowledgements once we have their review of the papers
 
+#### Text consistency
+
+- [ ] Unhyphenated means, as done for the historical manuscript (2026-12-22):
+      write "global mean", "hemispheric mean", "monthly mean", "annual mean", "yearly mean" and "spatial mean" without hyphens
+      (e.g. "global-, annual-mean" becomes "global annual mean"),
+      except where a hyphen is obviously essential (value-check tags, `\label`/`\ref` keys, file and notebook names).
+      Covers the `.tex` files, the figure and table labels in `src/local/scenario_ghg_forcing_for_cmip7/`
+      (e.g. `results_figure.py:165` "CMIP7 global-, annual-means") and the code's docstrings and value-check descriptions.
+      Look out for the phrase split across two Python strings ("global-, " then "annual-mean").
+      Then delete the then-unused "global-, annual-mean" entry from `replacements.yaml` (line 62)
+      and regenerate the figures (delete the cached ones first).
+
 #### Citations and cross-references
 
 - [ ] PolMIP: proper citation (ZN to get), currently the placeholder `tbd_polmip_2026`
@@ -388,21 +400,19 @@ Paths are relative to `manuscripts/historical-ghg-forcing-for-cmip7/` unless sta
 
 ### Outstanding
 
-The section each item came from is in parentheses (see Done for the context).
-
-#### To ask co-authors
-
-- [ ] (Section 10) Invite all the data producers to be co-authors (ZN to do, not a manuscript edit)
-- [ ] (Section 5) Ask co-authors for other (ideally independent) comparison datasets (`results.tex:10-11`).
-
 #### Waiting on others
-
-- [ ] (Section 6) The C3S paragraph at the end of `conclusion.tex` stays commented out until C3S is resolved
-      (it also needs the C3S project name).
-- [ ] remove competing interest in historical manuscript if C3S is resolved
 
 #### Needs editor or reviewer feedback
 
+- [ ] Ask the editor whether it is ok to put the references which are only cited in the Supplementary Material
+      into the main text's reference list without citing them in the main text.
+      At the moment, the build does this with `\nocite` (56 references, mostly the AGAGE publications from the references tables in Sect. S3,
+      see `add_nocite` in `src/local/gmd_latex.py`), so they get indexed with the paper.
+      Copernicus' manuscript preparation guidelines say nothing about uncited references or references only cited in supplements,
+      but for data they expect "citations should appear in the body of the article with a corresponding reference in the reference list".
+      If the editor says no, alternatives are a sentence in the main text which cites them
+      (e.g. extending "Full references for the generation of each gas are given in Sect. S3 of the Supplementary Material")
+      or moving the references tables back into the main text as an appendix.
 - [ ] (Section 3) "Float too large for page by 10pt": this is the CFC-12-like per-gas `table*` (`methods.tex:995-1020`).
       Being too tall is why it was pushed to the end of the document.
       A `\clearpage` at the end of `methods.tex` now flushes it there instead (and one around each appendix section
@@ -414,6 +424,6 @@ The section each item came from is in parentheses (see Done for the context).
 
 Low priority, not manuscript-blocking (skip the `src/local` tooling items for now).
 
-- [ ] (Section 2) CH_4 Law Dome smoothing figure (noise, windows, regression; `methods.tex:821-823`, "if requested by reviewers").
-- [ ] (Section 9) `data_loading.py:140,298,333,337,353,461,494,498,520`: ESGF result checking, loading logic, hard-coded paths.
-- [ ] (Section 9) `esgf/` TODOs: uniqueness constraints, process count, mapping organisation, node handling, URL sorting, chunk sizes, retry logic.
+- [ ] (Section 2) CH_4 Law Dome smoothing figure (noise, windows, regression; `methods.tex:821-823`, "if requested by reviewers"). If we build this, do it based on the figures that are in the notebook which did this smoothing
+- [ ] (Section 9, probably will never do here, do in esmporium instead) `data_loading.py:140,298,333,337,353,461,494,498,520`: ESGF result checking, loading logic, hard-coded paths.
+- [ ] (Section 9, probably will never do here, do in esmporium instead) `esgf/` TODOs: uniqueness constraints, process count, mapping organisation, node handling, URL sorting, chunk sizes, retry logic.

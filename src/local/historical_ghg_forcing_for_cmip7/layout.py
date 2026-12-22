@@ -1086,6 +1086,37 @@ def _thin_crowded_tick_labels(
         ]
 
 
+def _use_whole_year_ticks(axes: Mapping[str, matplotlib.axes.Axes]) -> None:
+    """
+    Only put ticks on whole years on the axes labelled "year"
+
+    Left to itself, matplotlib's default tick locator
+    puts ticks every two and a half years on axes which cover only a decade or so,
+    which labels every tick with a decimal (e.g. "2010.0", "2012.5").
+    Axes whose ticks have already been chosen some other way are left alone.
+
+    Parameters
+    ----------
+    axes
+        The figure's axes
+    """
+    for ax in axes.values():
+        if ax.name == "3d" or ax.get_xlabel().strip() != "year":
+            continue
+
+        # Exactly the default, not a subclass someone chose on purpose
+        if type(ax.xaxis.get_major_locator()) is not matplotlib.ticker.AutoLocator:
+            continue
+
+        limits = ax.get_xlim()
+        ax.xaxis.set_major_locator(
+            matplotlib.ticker.MaxNLocator(
+                nbins="auto", steps=[1, 2, 2.5, 5, 10], integer=True
+            )
+        )
+        ax.set_xlim(limits)
+
+
 def lay_out_figure(
     fig: matplotlib.figure.Figure,
     axes: Mapping[str, matplotlib.axes.Axes],
@@ -1122,6 +1153,7 @@ def lay_out_figure(
         The decorations barely change size as the panels move,
         so a handful of iterations is plenty.
     """
+    _use_whole_year_ticks(axes)
     pads = {panel.name: Pads() for row in rows for panel in row.panels}
     for _ in range(n_iterations):
         boxes = _place(fig, axes, rows, pads, settings)

@@ -23,10 +23,13 @@ def download_files(
     """
     Download files from a Zenodo record
 
-    Files which have already been downloaded are not downloaded again
+    If every file is already in `dest_dir`, Zenodo isn't contacted at all,
+    so builds work offline (and when Zenodo is down) once the files are here.
+    The existing files are trusted as they are, i.e. not checked against the record.
+    To re-download a file (e.g. because it is corrupt), delete it first.
+    Otherwise, files which have already been downloaded are not downloaded again
     (`openscm_zenodo` compares the MD5 of any existing file
-    with the MD5 recorded on the Zenodo record),
-    so calling this repeatedly is cheap.
+    with the MD5 recorded on the Zenodo record).
 
     No Zenodo token is required, as long as the record is public.
 
@@ -45,6 +48,14 @@ def download_files(
     -------
         Path to each downloaded file, in the same order as `filenames`
     """
+    existing = [dest_dir / filename for filename in filenames]
+    if all(path.exists() for path in existing):
+        logger.debug(
+            f"All {len(filenames)} file(s) from Zenodo record {record_id} "
+            f"are already in {dest_dir}, not contacting Zenodo"
+        )
+        return existing
+
     dest_dir.mkdir(exist_ok=True, parents=True)
 
     logger.info(

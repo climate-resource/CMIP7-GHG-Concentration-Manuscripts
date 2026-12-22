@@ -101,13 +101,15 @@ done
 cfc12_like_obs_network_sources_list_file="${repo_root}/tables/historical-ghg-forcing-for-cmip7/cfc12_like_obs_network_sources.tex"
 cfc12_like_per_gas_table_file="${repo_root}/tables/historical-ghg-forcing-for-cmip7/cfc12_like_per_gas.tex"
 # The references of every gas' input data.
-# These tables are inlined into the appendices in place of their tag.
+# These tables are inlined into the supplement in place of their tag.
 input_data_references_tables_file="${repo_root}/tables/historical-ghg-forcing-for-cmip7/input_data_references.tex"
 
 # methods_subfile="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/methods-detail.tex"
 results_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/results.tex"
 discussion_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/discussion.tex"
 appendices_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/appendices.tex"
+# The supplementary material, which is compiled to its own PDF
+supplement_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/supplement.tex"
 code_and_data_availability_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/code-and-data-availability.tex"
 author_contribution_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/author-contribution.tex"
 competing_interests_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/competing-interests.tex"
@@ -115,7 +117,7 @@ acknowledgments_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/
 
 conclusion_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/conclusion.tex"
 
-# The body sections and the appendices, in the order they appear.
+# The body sections, the appendices and the supplement, in the order they appear.
 # These are the files which include figures,
 # so the input generation reads them too
 # (a figure they already include is left out of the generated appendix figures).
@@ -127,6 +129,9 @@ section_files=(
 )
 appendix_files=(
     "${appendices_file}"
+)
+supplement_files=(
+    "${supplement_file}"
 )
 latex_metadata_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/metadata.toml"
 replacements_file="${repo_root}/manuscripts/historical-ghg-forcing-for-cmip7/replacements.yaml"
@@ -150,6 +155,7 @@ author_contributions_file="${build_dir}/author-contributions.tex"
 
 output_pdf_dir="${repo_root}/compiled-manuscripts"
 output_pdf="${output_pdf_dir}/historical-ghg-forcing-for-cmip7.pdf"
+output_supplement_pdf="${output_pdf_dir}/historical-ghg-forcing-for-cmip7-supplement.pdf"
 
 mkdir -p "${output_pdf_dir}/"
 
@@ -190,6 +196,12 @@ for appendix_file in "${appendix_files[@]}"; do
     manuscript_file_args+=(--manuscript-file "${appendix_file}")
 done
 
+supplement_args=()
+for supplement_file in "${supplement_files[@]}"; do
+    supplement_args+=(--supplement "${supplement_file}")
+    manuscript_file_args+=(--manuscript-file "${supplement_file}")
+done
+
 uv run python "${script_dir}/historical-ghg-forcing-for-cmip7/generate-tex-inputs.py" \
     --co2-methods-figure-file "${co2_methods_figure_file}" \
     --ch4-methods-figure-file "${ch4_methods_figure_file}" \
@@ -222,6 +234,8 @@ uv run python "${script_dir}/compile-gmd-template-based-latex.py" \
     --tex-inputs-manifest "${tex_inputs_manifest_file}" \
     --conclusion "${conclusion_file}" \
     "${appendix_args[@]}" \
+    "${supplement_args[@]}" \
+    --supplement-output "${output_supplement_pdf}" \
     --code-and-data-availability "${code_and_data_availability_file}" \
     --author-contribution "${author_contribution_file}" \
     --competing-interests "${competing_interests_file}" \
@@ -238,6 +252,7 @@ uv run python "${script_dir}/compile-gmd-template-based-latex.py" \
 # --extra "${methods_subfile}" \
 
 echo "Output file is in ${output_pdf}"
+echo "Supplement output file is in ${output_supplement_pdf}"
 
 # Export to Word, for review in Google Docs
 # Uses the numbering from the latex build above, so must come after it.
@@ -248,3 +263,11 @@ uv run python "${script_dir}/export-latex-to-docx.py" \
     --output "${output_docx}"
 
 echo "Word file is in ${output_docx}"
+
+output_supplement_docx="${output_pdf_dir}/historical-ghg-forcing-for-cmip7-supplement.docx"
+uv run python "${script_dir}/export-latex-to-docx.py" \
+    --latex-main "${build_dir}/latex-supplement/supplement.tex" \
+    --work-dir "${build_dir}/docx-supplement" \
+    --output "${output_supplement_docx}"
+
+echo "Supplement Word file is in ${output_supplement_docx}"

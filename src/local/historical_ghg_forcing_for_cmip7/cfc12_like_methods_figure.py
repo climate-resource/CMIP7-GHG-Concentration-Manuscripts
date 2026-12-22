@@ -19,11 +19,11 @@ and the regressions their extension leans on.
 Both are drawn by the one function, because they are drawn from the same data.
 """
 # Differences from ch4
-# - the global-mean is, for many gases, overridden by a reference source,
+# - the global mean is, for many gases, overridden by a reference source,
 #   so that source appears as an input to the extension
-#   and the network's own global-mean only does if it was used
+#   and the network's own global mean only does if it was used
 # - the lat. gradient PC is regressed against total emissions,
-#   not emissions of geological origin
+#   not emissions excluding LULUCF
 # - only ever one lat. gradient EOF, hence one PC
 
 from __future__ import annotations
@@ -61,6 +61,7 @@ from local.historical_ghg_forcing_for_cmip7.plotting import (
     get_decimal_year,
     get_interpolated_input_coverage_info,
     get_only_data_variable,
+    label_emissions_unit,
     label_name,
     plot_coverage_and_interpolated,
     plot_global_mean_extension,
@@ -123,9 +124,9 @@ i.e. exactly the gases this figure can be drawn for.
 """
 
 GLOBAL_MEAN_SPLIT_MARGIN = 10
-"""Years to leave before the pre-industrial year when breaking the global-mean
+"""Years to leave before the pre-industrial year when breaking the global mean
 
-The extended global-mean is flat at the pre-industrial value
+The extended global mean is flat at the pre-industrial value
 for every year before the pre-industrial year,
 and everything the panel is about
 (the point it is anchored to, the years filled by the fit, the sources)
@@ -199,7 +200,7 @@ GLOBAL_MEAN_SUPPLEMENT_SOURCES = {
         ("cf4", "c2f6", "c3f8"),
     ),
 }
-"""Global-mean source used in place of the observation network, by file
+"""Global mean source used in place of the observation network, by file
 
 Each entry is the source's label and the gases it is used for,
 keyed by the source's file relative to the bundle's `data/interim` directory.
@@ -210,7 +211,7 @@ so the figure's legends say the same as the text and tables.
 This mirrors `get_global_mean_supplement_config`
 in the original run's `local/global_mean_extension.py`.
 The gases which appear in none of these entries
-take their global-mean from the observation network alone.
+take their global mean from the observation network alone.
 """
 
 SOURCE_BIBKEYS = {
@@ -220,7 +221,7 @@ SOURCE_BIBKEYS = {
     "Adam et al. (2024)": "adam_hfc23_2024",
     "Trudinger et al. (2016)": "trudinger_pfcs_2016",
 }
-"""Bibtex key of each global-mean source, by its label
+"""Bibtex key of each global mean source, by its label
 
 Kept next to [`GLOBAL_MEAN_SUPPLEMENT_SOURCES`][]
 so a source can't be added there without being given a key here.
@@ -271,9 +272,9 @@ TITLES = {
     # The empty last line is where the map's legend goes,
     # see plot_station_locations
     "locations": "Obs. locations\n",
-    "gm": "Obs. global-mean",
+    "gm": "Obs. global mean",
     "seasonality": "Obs. relative seasonality",
-    "gm-ext": "Extended global-mean",
+    "gm-ext": "Extended global mean",
     "lat-grad-eof": "Obs. lat. gradient EOF",
     "lat-grad-pc-ext": "Extended lat. gradient PC",
 }
@@ -331,7 +332,12 @@ APPENDIX_TITLES = {
 APPENDIX_ROWS = (
     Row(
         panels=tuple(
-            Panel(name, aspect=MAP_ASPECT, projection=ccrs.PlateCarree())
+            Panel(
+                name,
+                aspect=MAP_ASPECT,
+                projection=ccrs.PlateCarree(),
+                colour_bar=True,
+            )
             for name in ("interpolated-most", "interpolated-least")
         ),
     ),
@@ -477,7 +483,7 @@ def get_step_config(gas: str, bundle_dir: Path) -> dict[str, Any]:
 
 def get_pre_industrial(gas: str, bundle_dir: Path) -> tuple[int, float]:
     """
-    Get the pre-industrial point a gas' global-mean is extended back to
+    Get the pre-industrial point a gas' global mean is extended back to
 
     Parameters
     ----------
@@ -501,14 +507,14 @@ def supplement_replaces_obs_network(
     supplement: pd.DataFrame, max_year_extended: int
 ) -> bool:
     """
-    Get whether a global-mean source replaces the observation network's outright
+    Get whether a global mean source replaces the observation network's outright
 
     This is the rule the original run used
     (`1304_sf6-like_create-global-annual-mean`):
     a source which reaches the end of the dataset is used as-is,
     while one which stops short of it is harmonised
-    to the observation network's global-mean
-    and the network's global-mean is used from there on.
+    to the observation network's global mean
+    and the network's global mean is used from there on.
 
     Parameters
     ----------
@@ -516,12 +522,12 @@ def supplement_replaces_obs_network(
         The source's data, with a `year` column
 
     max_year_extended
-        Last year of the extended global-mean
+        Last year of the extended global mean
 
     Returns
     -------
     :
-        `True` if the source replaces the observation network's global-mean,
+        `True` if the source replaces the observation network's global mean,
         `False` if it is harmonised to it
     """
     return bool(supplement["year"].max() >= max_year_extended)
@@ -531,7 +537,7 @@ def get_global_mean_supplement(
     gas: str, bundle_dir: Path
 ) -> tuple[str, pd.DataFrame] | None:
     """
-    Get the reference global-mean used in place of the observation network's
+    Get the reference global mean used in place of the observation network's
 
     Parameters
     ----------
@@ -544,7 +550,7 @@ def get_global_mean_supplement(
     Returns
     -------
     :
-        The source's label and its data, or `None` if this gas' global-mean
+        The source's label and its data, or `None` if this gas' global mean
         comes from the observation network alone
     """
     for source_file, (label, gases) in GLOBAL_MEAN_SUPPLEMENT_SOURCES.items():
@@ -725,17 +731,12 @@ def generate_cfc12_like_methods_figure(  # noqa: PLR0913, PLR0915
         all_data_with_bins, interpolated_obs
     )
     for key in ["most", "least"]:
-        # No colour bar on these two: they are here to show where the input
-        # points are and how far the interpolation has to reach between them,
-        # which is a question about the shape of the field rather than about
-        # its values. A colour bar on a map is also the most expensive thing
-        # we can add, because a map's aspect ratio is fixed, so width taken
-        # from it costs it height too, and its whole row with it.
         plot_coverage_and_interpolated(
             input_data=all_data_with_bins,
             interpolated=interpolated_obs,
             year_month=most_least_coverage[key],
             ax=axes[f"interpolated-{key}"],
+            colour_bar_ax=axes[f"interpolated-{key}-colour-bar"],
         )
 
     global_mean_from_obs_network = xr.load_dataset(
@@ -808,8 +809,8 @@ def generate_cfc12_like_methods_figure(  # noqa: PLR0913, PLR0915
     max_year_extended = int(global_mean_extended["year"].max())
 
     # Only what actually went into the extension:
-    # where a source replaces the observation network's global-mean outright,
-    # the network's global-mean is not used, so it is not shown.
+    # where a source replaces the observation network's global mean outright,
+    # the network's global mean is not used, so it is not shown.
     input_sources = {}
     obs_network_used = True
     if global_mean_supplement is not None:
@@ -889,6 +890,7 @@ def generate_cfc12_like_methods_figure(  # noqa: PLR0913, PLR0915
         regression_info=regression_info,
         ax=axes["lat-grad-pc-emms"],
         x_unit=emissions_unit,
+        x_unit_label=label_emissions_unit(emissions_unit),
     )
 
     # The PC is filled with the regression everywhere the network does not

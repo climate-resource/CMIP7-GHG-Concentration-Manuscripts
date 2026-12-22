@@ -179,9 +179,9 @@ TITLES = {
     # The empty last line is where the map's legend goes,
     # see plot_station_locations
     "locations": "Obs. locations\n",
-    "gm": "Obs. global-mean",
+    "gm": "Obs. global mean",
     "seasonality": "Obs. seasonality",
-    "gm-ext": "Extended global-mean",
+    "gm-ext": "Extended global mean",
     "seasonality-eof": "Obs. seasonality change EOF",
     "seasonality-pc-ext": "Extended seasonality change PC",
     "lat-grad-eof": "Obs. lat. gradient EOFs",
@@ -239,12 +239,12 @@ so the panels are labelled in reading order.
   and has the most in it.
 - How many observations go into each bin, and where they were taken.
 - What the observations give for each component:
-  the global-mean, the seasonality and the latitudinal gradient's EOFs.
+  the global mean, the seasonality and the latitudinal gradient's EOFs.
 - The seasonality change: its EOF and its principal component,
   extended back in time.
   CO2 is the only gas whose seasonality changes over time,
   so this row is the only thing this figure has which the others do not.
-- The global-mean and the latitudinal gradient's principal components,
+- The global mean and the latitudinal gradient's principal components,
   extended back in time, which is where the method ends up.
   The latitudinal gradient goes on the right,
   so its legend (which sits beside it) has the edge of the figure to itself.
@@ -270,7 +270,12 @@ APPENDIX_TITLES = {
 APPENDIX_ROWS = (
     Row(
         panels=tuple(
-            Panel(name, aspect=MAP_ASPECT, projection=ccrs.PlateCarree())
+            Panel(
+                name,
+                aspect=MAP_ASPECT,
+                projection=ccrs.PlateCarree(),
+                colour_bar=True,
+            )
             for name in ("interpolated-most", "interpolated-least")
         ),
     ),
@@ -756,12 +761,14 @@ def plot_seasonality_change_from_obs_network(
     """
     da_pcs = seasonality_change[principal_components_key]
     pdf_pcs = da_pcs.to_pandas().stack().rename("value").to_frame().reset_index()
+    # Renamed so that seaborn's legend title is "PC" rather than "eof"
+    pdf_pcs = pdf_pcs.rename(columns={"eof": "PC"})
     sns.scatterplot(
         pdf_pcs,
         x="year",
         y="value",
-        hue="eof",
-        palette=eof_palette(pdf_pcs["eof"].unique()),
+        hue="PC",
+        palette=eof_palette(pdf_pcs["PC"].unique()),
         ax=axes["pc"],
     )
     axes["pc"].set_ylabel(f"[{da_pcs.attrs['units']}]", fontsize="small")
@@ -887,17 +894,12 @@ def generate_co2_methods_figure(  # noqa: PLR0915
         all_data_with_bins, interpolated_obs
     )
     for key in ["most", "least"]:
-        # No colour bar on these two: they are here to show where the input
-        # points are and how far the interpolation has to reach between them,
-        # which is a question about the shape of the field rather than about
-        # its values. A colour bar on a map is also the most expensive thing
-        # we can add, because a map's aspect ratio is fixed, so width taken
-        # from it costs it height too, and its whole row with it.
         plot_coverage_and_interpolated(
             input_data=all_data_with_bins,
             interpolated=interpolated_obs,
             year_month=most_least_coverage[key],
             ax=axes[f"interpolated-{key}"],
+            colour_bar_ax=axes[f"interpolated-{key}-colour-bar"],
         )
 
     global_mean_from_obs_network = xr.load_dataset(
@@ -1073,7 +1075,7 @@ def generate_co2_methods_figure(  # noqa: PLR0915
         lat_gradient_from_obs_network,
         primap_regression_data,
         # Over two lines, so it is no wider than the panel above it
-        timeseries_name=label_name("co2 emissions of\ngeological origin"),
+        timeseries_name=label_name("fossil & industrial\nco2 emissions"),
         regression_info=regression_info,
         ax=axes["lat-grad-pc-emms"],
         x_unit="GtC / yr",

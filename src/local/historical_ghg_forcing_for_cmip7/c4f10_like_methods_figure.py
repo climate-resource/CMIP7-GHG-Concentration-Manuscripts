@@ -17,7 +17,7 @@ because the method is the same for all of them
 #   the maps and the interpolation panels all go with it
 # - the latitudinal gradient EOF is assumed rather than derived,
 #   and the PC is whatever makes the gradient match the two sites
-# - the global-mean is then whatever makes the two sites' values come back
+# - the global mean is then whatever makes the two sites' values come back
 #   once the latitudinal gradient is added to it, so it is derived
 #   after the latitudinal gradient rather than before it
 # - seasonality is assumed zero, so there is no seasonality panel
@@ -89,8 +89,8 @@ TITLES = {
     "inputs": f"Inputs: {DROSTE_LABEL}",
     "lat-grad-eof": "Assumed\nlat. gradient",
     "lat-grad-pc": "Derived\nlat. gradient PC",
-    "gm": "Derived\nglobal-mean",
-    "gm-ext": "Extended global-mean",
+    "gm": "Derived\nglobal mean",
+    "gm-ext": "Extended global mean",
     "lat-grad-pc-ext": "Extended lat. gradient PC",
 }
 """Title of each panel"""
@@ -125,7 +125,7 @@ so the panels are labelled in reading order.
 - The components the inputs are decomposed into,
   in the order they are derived:
   the latitudinal gradient is assumed and then scaled to the inputs,
-  and the global-mean is whatever is left over.
+  and the global mean is whatever is left over.
   There is no seasonality panel: seasonality is assumed zero for these gases.
 - Extending each of those back and forward in time.
 
