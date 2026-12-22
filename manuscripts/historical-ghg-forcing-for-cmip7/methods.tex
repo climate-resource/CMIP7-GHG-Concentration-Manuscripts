@@ -1020,6 +1020,11 @@ see Appendix~\ref{app:methods-figures-cfc12-like} for similar figures for all ot
 % The NOAA HATS data is NOAA's combined CFC-12 product,
 % which combines the measurements from NOAA's different halocarbon measurement programmes.
 % The AGAGE data comes from three types of instrument (GC-MD, GC-MS and GC-MS-Medusa).
+% Note: for the gases processed like CFC-12, the AGAGE data does not include the predecessor ALE and GAGE networks
+% (unlike for N2O and CH4, where the N2O section says `AGAGE' includes them).
+% Citing prinn_ale-gage-agage_2000 is still right for the AGAGE network itself,
+% but the sentence in the N2O section shouldn't be read as applying here.
+% See the note at the end of Sect.~\ref{sssec:methods-cfc12-like-bin-and-interpolate} (checked 2026-12-22).
 For other gases processed like CFC-12, we use different data sources based on data availability.
 % In all cases, we use the data from the observation network(s) as reported,
 % i.e. we do not convert between the networks' calibration scales
@@ -1104,6 +1109,21 @@ When we take the longest dataset that is continuous for CFC-12,
 % value-check: {"tag": "cfc12-obs-network-end", "unit": "yr", "upper": 2023, "lower": 2023}
 we end up with an interpolated observation network dataset that runs from 1979 to 2023
 (both inclusive, see Table~\ref{tab:cfc12-like-per-gas} for the extents for other gases processed like CFC-12).
+% Note (Paul Krummel asked why CCl4 starts in 1990 and CH3CCl3 in 1994
+% when ALE/GAGE/AGAGE data goes back to 1978; checked 2026-12-22):
+% - For the gases processed like CFC-12, the original run only reads the AGAGE-era files (GC-MD, GC-MS, GC-MS-Medusa),
+%   see get_input_files_cfc11_like in CMIP-GHG-Concentration-Generation (v1.0.0) src/local/observational_network_binning.py.
+%   The ALE/GAGE files are downloaded and processed, but only the N2O and CH4 binning notebooks use them.
+%   So our AGAGE data for CCl4 and CH3CCl3 (and CFC-11, CFC-12, CFC-113) starts in 1993 (Cape Grim GC-MD).
+% - Before that, only the NOAA data is left (CCl4 from 1988, CH3CCl3 flask data from 1991),
+%   which doesn't fill enough latitudinal bins: a month is only interpolated with at least 4 filled bins
+%   (min-points-for-spatial-interpolation), and the global annual mean needs all 12 months.
+%   CCl4 has 3 bins in 1988, so its first complete year is 1990.
+%   CH3CCl3 has 1-7 bins per month until 1994, so its first complete year is 1994.
+% - So it is a spatial coverage exclusion, but only because the ALE/GAGE data isn't an input.
+%   ALE/GAGE has CCl4, CFC-11, CFC-12, CH3CCl3 (from 1978) and CFC-113 (from 1982) at up to 5 sites,
+%   which would probably be enough bins to start these gases around 1978 next time.
+% - CFC-11 and CFC-12 still start in 1978/1979 because the NOAA combined record goes back to 1977.
 
 \begin{table*}[t]
 \caption{
