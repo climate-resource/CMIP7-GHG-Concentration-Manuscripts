@@ -30,6 +30,18 @@ Paths are relative to `manuscripts/scenario-ghg-forcing-for-cmip7/` unless state
 - [ ] Check that Jarmo's paper does indeed describe historical emissions and sources (search for "last dataset we use is the historical emissions used for harmonising")
 - [ ] Add Claire/Simon to acknowledgements once we have their review of the papers
 
+#### Text consistency
+
+- [ ] Unhyphenated means, as done for the historical manuscript (2026-12-22):
+      write "global mean", "hemispheric mean", "monthly mean", "annual mean", "yearly mean" and "spatial mean" without hyphens
+      (e.g. "global-, annual-mean" becomes "global annual mean"),
+      except where a hyphen is obviously essential (value-check tags, `\label`/`\ref` keys, file and notebook names).
+      Covers the `.tex` files, the figure and table labels in `src/local/scenario_ghg_forcing_for_cmip7/`
+      (e.g. `results_figure.py:165` "CMIP7 global-, annual-means") and the code's docstrings and value-check descriptions.
+      Look out for the phrase split across two Python strings ("global-, " then "annual-mean").
+      Then delete the then-unused "global-, annual-mean" entry from `replacements.yaml` (line 62)
+      and regenerate the figures (delete the cached ones first).
+
 #### Citations and cross-references
 
 - [ ] PolMIP: proper citation (ZN to get), currently the placeholder `tbd_polmip_2026`

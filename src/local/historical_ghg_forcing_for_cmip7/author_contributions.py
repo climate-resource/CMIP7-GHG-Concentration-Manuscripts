@@ -83,7 +83,7 @@ CONTRIBUTIONS = {
         "provided the AGAGE data from Taunus Observatory (Germany)"
     ),
     "input-data-agage-hfc23": (
-        "provided data for global-mean HFC-23 concentrations"
+        "provided data for global mean HFC-23 concentrations"
         # r"from the AGAGE 12-box model of \citet{adam_hfc23_2024}"
     ),
     "input-data-law-dome-menking": (

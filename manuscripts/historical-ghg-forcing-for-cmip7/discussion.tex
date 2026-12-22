@@ -56,7 +56,7 @@ The first is between our pre-industrial values and the emissions used to extend 
 The global annual mean is held at its pre-industrial value until the pre-industrial year and only rises slowly after it,
 whereas the latitudinal gradient follows emissions, which can already be well above zero in these years.
 A better approach would derive the components in a way that guarantees their consistency,
-for example by constraining the latitudinal gradient and the seasonality relative to the global-mean when they are derived and extended
+for example by constraining the latitudinal gradient and the seasonality relative to the global mean when they are derived and extended
 or by considering the consistency between the emissions estimates and concentration changes.
 % % zalue-check: {"tag": "cfc12-like-lat-gradient-capped-years-after-pre-industrial", "unit": "yr", "lower": 44, "upper": 44}
 % % zalue-check: {"tag": "c4f10-like-lat-gradient-capped-years-first", "unit": "yr", "lower": 1934, "upper": 1934}
@@ -71,7 +71,7 @@ for which we scale down the latitudinal gradient in some months between 1991 and
 This period includes the years in which we have data points from the observation networks,
 so the extension back in time cannot be the only cause:
 there is an issue in our method which means that the latitudinal gradient we derive
-results in negative values when combined with our derived global-mean (in some months between 1991 and 2020).
+results in negative values when combined with our derived global mean (in some months between 1991 and 2020).
 This suggests that we need to consider how we handle the input data more carefully,
 for example removing outliers or pollution events (Fig.~\ref{fig:methods-hfc152a}) before performing PCA.
 The third is specific to HFC-236fa,
@@ -138,9 +138,9 @@ with a declining influence of harmonisation as we move further away from the har
 This is crude and prone to over-corrections: if the year is anomalously high or low,
 that anomaly is included in every year of the harmonised dataset.
 %     For CO_2, 1981 is a high year: the merged Law Dome--Mauna Loa record is a smooth spline of the
-%     Mauna Loa and South Pole average, so it sits below the global-mean by 0.8 ppm on average (1979-2022),
-%     but by -0.05 to 2.0 ppm in individual years (1.2 ppm in 1981 vs NOAA's global-mean),
-%     and our 1981 observation network global-mean is a further 0.3 ppm above NOAA's.
+%     Mauna Loa and South Pole average, so it sits below the global mean by 0.8 ppm on average (1979-2022),
+%     but by -0.05 to 2.0 ppm in individual years (1.2 ppm in 1981 vs NOAA's global mean),
+%     and our 1981 observation network global mean is a further 0.3 ppm above NOAA's.
 %     Hence the 1.5 ppm offset, which makes our CO_2 ~1 ppm higher than CMIP6 and the merged record in the 1960s
 %     and our CO_2 growth in 1982 only 0.47 ppm (NOAA: 0.74 ppm). Checked 2026-10-09.
 While harmonisation is difficult, especially automated harmonisation,
@@ -152,7 +152,7 @@ At present, it is set such that the EOF value is proportional to latitude,
 once the area-weight of the latitudinal band is taken into account.
 While this makes the maths of aligning the EOF with the available data sources simple,
 it also means that there is a rapid increase in the output concentrations towards the poles
-which has no physical basis, resulting in a deviation (relative to global-mean values)
+which has no physical basis, resulting in a deviation (relative to global mean values)
 in the most poleward latitudinal bands
 that is more than double the deviation seen in the neighbouring latitudinal bands.
 

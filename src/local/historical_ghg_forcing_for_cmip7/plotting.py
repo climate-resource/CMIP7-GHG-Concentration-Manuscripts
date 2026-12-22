@@ -182,7 +182,7 @@ REGION_COLOURS = {
 
 The hemispheres roughly follow the latitude colour map (north red, south blue),
 so they read the same way as the observation network drawn behind them.
-The global-mean is black: it sits between the two hemispheres,
+The global mean is black: it sits between the two hemispheres,
 and black is the one colour which contrasts with both of them
 and with every latitude in the colour map, whatever the reader's colour vision.
 
@@ -202,7 +202,7 @@ SOURCE_SEQUENCE_COLOURS = (
 """Colours for a panel whose series are named by the caller, in order
 
 Some panels are told what their series are at the call site: the sources
-which went into a global-mean, or the stretches an extended component was
+which went into a global mean, or the stretches an extended component was
 built from. Those names vary by gas, and some of them are built at run time,
 so there is nothing stable to key a colour off. They take these colours in
 the order the caller lists them instead.
@@ -328,7 +328,7 @@ can only speak about the marker shape.
 
 
 FIT_PERIOD_COLOUR = OKABE_ITO["reddish purple"]
-"""Colour to draw the years of a global-mean which came from a fit
+"""Colour to draw the years of a global mean which came from a fit
 
 The extension is one line, but not every part of it is the same kind of
 thing: some of it is a source, some of it is a fit, some of it is an
@@ -340,7 +340,7 @@ because those go to the extension itself and to the sources.
 """
 
 GLOBAL_MEAN_EXTENSION_LINE_WIDTH = 1.2
-"""Width of the lines in the extended global-mean panels
+"""Width of the lines in the extended global mean panels
 
 The same for every piece of the extension and for the sources,
 so that where a piece is drawn over the line it covers it exactly.
@@ -352,9 +352,9 @@ GLOBAL_MEAN_EXTENSION_ZORDERS = {
     "sources": 3.0,
     "pre-industrial": 5.0,
 }
-"""Order to draw the extended global-mean panels' pieces in, back to front
+"""Order to draw the extended global mean panels' pieces in, back to front
 
-The extended global-mean goes at the back,
+The extended global mean goes at the back,
 with the sources it was built from drawn over it dashed
 (see [GLOBAL_MEAN_EXTENSION_SOURCE_LINESTYLE][]),
 so it shows through the gaps wherever the two agree.
@@ -364,13 +364,13 @@ The pre-industrial value is a single point, so it goes on top of everything.
 """
 
 GLOBAL_MEAN_EXTENSION_SOURCE_LINESTYLE = "--"
-"""Line style of the sources in the extended global-mean panels
+"""Line style of the sources in the extended global mean panels
 
-Dashed, so the extended global-mean underneath shows through.
+Dashed, so the extended global mean underneath shows through.
 """
 
 ASSUMED_CONSTANT_COLOUR = "0.55"
-"""Colour to draw the years of a global-mean which are simply assumed
+"""Colour to draw the years of a global mean which are simply assumed
 
 Grey, because these years are not a measurement or a fit to one:
 they are the pre-industrial value, held for as long as we assume it held.
@@ -380,7 +380,7 @@ PRE_INDUSTRIAL_MARKER_MARGIN = 0.04
 """Room to leave under a pre-industrial marker, as a fraction of the panel"""
 
 PRE_INDUSTRIAL_COLOUR = "k"
-"""Colour to mark the pre-industrial value a global-mean is anchored to
+"""Colour to mark the pre-industrial value a global mean is anchored to
 
 Not on the colour cycle the sources are drawn from,
 because it is a single point rather than a source.
@@ -1860,7 +1860,7 @@ def get_ticks_with_ends(
 
 def plot_global_mean_from_obs_network(gm: xr.Dataset, ax: matplotlib.axes.Axes) -> None:
     """
-    Plot global-mean derived from the observation network
+    Plot global mean derived from the observation network
 
     The first year is labelled, because when the observations start
     is the thing about this panel which differs most from gas to gas.
@@ -1870,7 +1870,7 @@ def plot_global_mean_from_obs_network(gm: xr.Dataset, ax: matplotlib.axes.Axes) 
     ax.scatter(
         years,
         gm_da.values.squeeze(),
-        # The same colour the extended global-mean takes in its own panel:
+        # The same colour the extended global mean takes in its own panel:
         # one quantity, one colour.
         color=SOURCE_SEQUENCE_COLOURS[0],
         s=4,
@@ -2521,12 +2521,12 @@ def plot_global_mean_extension(  # noqa: PLR0913
     fit_period: tuple[int, int] | None = None,
 ) -> None:
     """
-    Plot global-mean derived from the observation network
+    Plot global mean derived from the observation network
 
     Parameters
     ----------
     gm
-        Extended global-mean
+        Extended global mean
 
     ax_left
         Left half of the broken axis
@@ -2561,9 +2561,9 @@ def plot_global_mean_extension(  # noqa: PLR0913
     gm_years = gm_da["year"].values.squeeze()
     gm_values = gm_da.values.squeeze()
 
-    # The extended global-mean is the panel's subject and the sources are what
+    # The extended global mean is the panel's subject and the sources are what
     # it was built from, so it takes the first colour and they follow it.
-    extended_label = "Extended global-mean"
+    extended_label = "Extended global mean"
     palette = source_sequence_palette([extended_label, *input_sources])
 
     gm_masks = split_masks_at_year(gm_years, split_year)
@@ -2596,7 +2596,7 @@ def plot_global_mean_extension(  # noqa: PLR0913
                 # s=30,
             )
 
-    # Everything the panel draws, so that neither the extended global-mean
+    # Everything the panel draws, so that neither the extended global mean
     # nor any one source can be left hanging outside the limits.
     auto_set_split_axis_y_limits(
         [ax_left, ax_right],

@@ -179,9 +179,9 @@ TITLES = {
     # The empty last line is where the map's legend goes,
     # see plot_station_locations
     "locations": "Obs. locations\n",
-    "gm": "Obs. global-mean",
+    "gm": "Obs. global mean",
     "seasonality": "Obs. seasonality",
-    "gm-ext": "Extended global-mean",
+    "gm-ext": "Extended global mean",
     "seasonality-eof": "Obs. seasonality change EOF",
     "seasonality-pc-ext": "Extended seasonality change PC",
     "lat-grad-eof": "Obs. lat. gradient EOFs",
@@ -239,12 +239,12 @@ so the panels are labelled in reading order.
   and has the most in it.
 - How many observations go into each bin, and where they were taken.
 - What the observations give for each component:
-  the global-mean, the seasonality and the latitudinal gradient's EOFs.
+  the global mean, the seasonality and the latitudinal gradient's EOFs.
 - The seasonality change: its EOF and its principal component,
   extended back in time.
   CO2 is the only gas whose seasonality changes over time,
   so this row is the only thing this figure has which the others do not.
-- The global-mean and the latitudinal gradient's principal components,
+- The global mean and the latitudinal gradient's principal components,
   extended back in time, which is where the method ends up.
   The latitudinal gradient goes on the right,
   so its legend (which sits beside it) has the edge of the figure to itself.

@@ -8,8 +8,8 @@ Two kinds of comparison data go into those figures.
   so it can be read against our output at the same latitude,
   and it is drawn coloured by that latitude,
   as the observation network is.
-- Datasets which are 'just' global-means, e.g. the CMIP6 concentrations.
-  These have no latitude, so they are read against our global-mean.
+- Datasets which are 'just' global means, e.g. the CMIP6 concentrations.
+  These have no latitude, so they are read against our global mean.
 
 Both are carried in a [ComparisonTimeseries][], the difference being
 whether its data has a latitude column.
@@ -70,7 +70,7 @@ class ComparisonTimeseries:
     Must have a [TIME_COLUMN][] (decimal year) and a [VALUE_COLUMN][].
     If it also has a [LATITUDE_COLUMN][], the dataset has spatial information
     and is drawn as points coloured by latitude.
-    Otherwise it is a global-mean and is drawn as a line.
+    Otherwise it is a global mean and is drawn as a line.
     """
 
     units: str
@@ -86,23 +86,23 @@ class ComparisonTimeseries:
     The line is still coloured by latitude.
     For dense records (e.g. a station's monthly means),
     whose points would run into one another.
-    Ignored for global-mean datasets, which are always drawn as lines.
+    Ignored for global mean datasets, which are always drawn as lines.
     """
 
     colour: str | None = None
     """
-    Colour to draw a global-mean dataset's line in
+    Colour to draw a global mean dataset's line in
 
     If `None`, the figure picks one.
     Ignored for spatial datasets, which are coloured by latitude.
     """
 
     linestyle: str = "-"
-    """Line style to draw a global-mean dataset in"""
+    """Line style to draw a global mean dataset in"""
 
     line_marker: str | None = None
     """
-    Marker to draw a global-mean dataset with, instead of a line
+    Marker to draw a global mean dataset with, instead of a line
 
     If `None`, the dataset is drawn as a line.
     """
@@ -286,7 +286,7 @@ CMIP6_SECTORS = {
     1: "Northern hemisphere",
     2: "Southern hemisphere",
 }
-"""Region each of the CMIP6 global-mean files' sectors stands for
+"""Region each of the CMIP6 global mean files' sectors stands for
 
 Named as our own spatial means are named in the figures,
 so they can be drawn in the same colours.
@@ -380,7 +380,7 @@ def load_cmip6_ghg_ds_keep_sectors(esgf_dataset: ESGFDataset) -> xr.Dataset:
 
 def get_cmip6_spatial_means(gas: str, time_sampling: str) -> xr.DataArray:
     """
-    Get the CMIP6 global- and hemispheric-means of a gas
+    Get the CMIP6 global and hemispheric means of a gas
 
     Downloaded from ESGF the first time, re-used from disk after that.
 
@@ -395,7 +395,7 @@ def get_cmip6_spatial_means(gas: str, time_sampling: str) -> xr.DataArray:
     Returns
     -------
     :
-        The CMIP6 global- and hemispheric-means, with a `sector` dimension
+        The CMIP6 global and hemispheric means, with a `sector` dimension
         (labelled with the region names used in the figures)
         and a `time` dimension (as decimal years)
     """
@@ -462,7 +462,7 @@ def get_cmip6_comparisons(
         res.append(
             ComparisonTimeseries(
                 label=(
-                    f"{label} {'global-mean' if region == 'Global' else region.lower()}"
+                    f"{label} {'global mean' if region == 'Global' else region.lower()}"
                 ),
                 data=pd.DataFrame(
                     {
@@ -699,7 +699,7 @@ def get_noaa_comparisons(
     """
     Get NOAA GML's records of a gas
 
-    For every gas, NOAA's global-mean.
+    For every gas, NOAA's global mean.
     For CO2, also the Mauna Loa record.
 
     Parameters
@@ -740,11 +740,11 @@ def get_noaa_comparisons(
 
     res.append(
         ComparisonTimeseries(
-            label="NOAA global-mean",
+            label="NOAA global mean",
             data=load_noaa_trends_file(
                 gas,
                 f"{gas}_mm_gl.csv",
-                # NOAA call the global-mean with its seasonal cycle removed the trend
+                # NOAA call the global mean with its seasonal cycle removed the trend
                 "trend" if deseasonalised else "average",
             ),
             units=units,
@@ -778,7 +778,7 @@ so downloading it again won't necessarily give the same numbers.
 
 def get_uci_ch4_comparison(deseasonalised: bool) -> ComparisonTimeseries:
     """
-    Get UCI's global-mean CH4 record
+    Get UCI's global mean CH4 record
 
     UCI (University of California, Irvine) sample the remote Pacific
     (approximately 71N to 47S, according to the network's README:
@@ -792,7 +792,7 @@ def get_uci_ch4_comparison(deseasonalised: bool) -> ComparisonTimeseries:
     the Global Methane Budget 2000-2020, which runs to the end of 2022.
 
     If we ever wanted the network's individual flask samples instead
-    (i.e. to derive our own global-mean), those for 2000-2008 are in
+    (i.e. to derive our own global mean), those for 2000-2008 are in
     https://data.ornldaac.earthdata.nasa.gov/protected/nacp/NACP_GHG_Data_Compilation/data/irvinelatnet_flasks.zip
     (needs a free NASA Earthdata login), part of the NACP Greenhouse Gases
     Multi-Source Data Compilation, 2000-2009 (https://doi.org/10.3334/ORNLDAAC/1206).
@@ -809,7 +809,7 @@ def get_uci_ch4_comparison(deseasonalised: bool) -> ComparisonTimeseries:
     Returns
     -------
     :
-        UCI's global-mean CH4 record
+        UCI's global mean CH4 record
     """
     raw = pd.read_excel(
         ensure_file_downloaded(
@@ -843,7 +843,7 @@ def get_uci_ch4_comparison(deseasonalised: bool) -> ComparisonTimeseries:
     data.columns = [TIME_COLUMN, VALUE_COLUMN]
 
     return ComparisonTimeseries(
-        label="UCI global-mean",
+        label="UCI global mean",
         data=data.sort_values(TIME_COLUMN).reset_index(drop=True),
         units="ppb",
         colour=OKABE_ITO["reddish purple"],
@@ -865,7 +865,7 @@ IGCC_CONCENTRATIONS_URL = (
     "https://raw.githubusercontent.com/ClimateIndicator/forcing-timeseries/"
     f"{IGCC_RELEASE}/output/ghg_concentrations.csv"
 )
-"""Where IGCC's global-, annual-mean concentrations live"""
+"""Where IGCC's global annual mean concentrations live"""
 
 IGCC_CONCENTRATIONS_FILE = (
     DATA_RAW_DIR / "comparison-data" / "igcc" / IGCC_RELEASE / "ghg_concentrations.csv"
@@ -969,7 +969,7 @@ def get_igcc_units(gas: str) -> str:
 
 def get_igcc_comparison(gas: str) -> ComparisonTimeseries:
     """
-    Get IGCC's global-, annual-mean record of a gas
+    Get IGCC's global annual mean record of a gas
 
     Forster et al. (2026), Indicators of Global Climate Change 2025,
     https://doi.org/10.5194/essd-18-3889-2026.
@@ -977,7 +977,7 @@ def get_igcc_comparison(gas: str) -> ComparisonTimeseries:
     (which are themselves partly based on the CMIP6 concentrations),
     extended with NOAA and AGAGE data,
     so it is not independent of our output or of CMIP6.
-    For the extension, CO2 is NOAA's global-mean alone (on the X2019 scale);
+    For the extension, CO2 is NOAA's global mean alone (on the X2019 scale);
     CH4, N2O, SF6 and the halogenated gases both networks report
     (CFC-12 included) are the average of NOAA and AGAGE from 2019 on;
     other gases come from one network (some with an offset)
@@ -1012,10 +1012,10 @@ def get_igcc_comparison(gas: str) -> ComparisonTimeseries:
     values = raw.loc[raw.index >= first_year, IGCC_COLUMNS[gas]]
 
     return ComparisonTimeseries(
-        label="IGCC global-mean",
+        label="IGCC global mean",
         data=pd.DataFrame(
             {
-                # Annual-means, so placed at the middle of the year,
+                # Annual means, so placed at the middle of the year,
                 # the same way our own output is placed on the time axis
                 TIME_COLUMN: values.index.to_numpy(dtype=float) + 0.5,
                 VALUE_COLUMN: values.to_numpy(dtype=float),
@@ -1108,15 +1108,15 @@ AGAGE_SURFACE_BOXES = {
 The surface boxes are 90-30N, 30-0N, 0-30S and 30-90S (boxes 0 to 3).
 Each covers the same area (sin 30 deg = 1/2, so the 30 deg line halves each hemisphere),
 so a hemisphere's mean is the plain mean of its two boxes
-and the global-mean is the plain mean of all four.
-This is also how AGAGE calculate their global-mean:
-the release's global annual mean equals the annual-mean of the plain mean
+and the global mean is the plain mean of all four.
+This is also how AGAGE calculate their global mean:
+the release's global annual mean equals the annual mean of the plain mean
 of the four surface boxes' monthly values exactly
 (checked 2026-12-21 for CH4, N2O, CFC-12 and CH2Cl2).
 """
 
 AGAGE_REGION_LABELS = {
-    "Global": "global-mean",
+    "Global": "global mean",
     "Northern hemisphere": "N. hemisphere",
     "Southern hemisphere": "S. hemisphere",
 }
@@ -1142,7 +1142,7 @@ AGAGE_COLOURS = {
 """Colour of AGAGE's record of each region
 
 Not the region colours, so AGAGE can be told apart from the CMIP forcings.
-The global-mean is a dark grey,
+The global mean is a dark grey,
 dark enough to stand out from the observation network points drawn underneath
 (which are light grey near the equator).
 Each hemisphere gets the colour which contrasts most with
@@ -1151,10 +1151,10 @@ i.e. green near the northern hemisphere's vermillion
 and orange near the southern hemisphere's blue.
 The green is the green of Paul Tol's muted colour-blind safe scheme
 (https://personal.sron.nl/~pault/), not Okabe-Ito's bluish green,
-because NOAA's global-mean is drawn in the latter
+because NOAA's global mean is drawn in the latter
 and shares the monthly panels with AGAGE.
-The orange is the same as IGCC's global-mean,
-but IGCC is only in the yearly panels, where only AGAGE's global-mean is.
+The orange is the same as IGCC's global mean,
+but IGCC is only in the yearly panels, where only AGAGE's global mean is.
 """
 
 
@@ -1240,10 +1240,10 @@ def get_agage_comparisons(
         raw, units = load_agage_file(gas, "Global_annual_mole_fraction")
         return (
             ComparisonTimeseries(
-                label="AGAGE global-mean",
+                label="AGAGE global mean",
                 data=pd.DataFrame(
                     {
-                        # Annual-means, so placed at the middle of the year,
+                        # Annual means, so placed at the middle of the year,
                         # the same way our own output is placed on the time axis
                         TIME_COLUMN: raw["Year"].to_numpy(dtype=float) + 0.5,
                         VALUE_COLUMN: raw["Global_annual_mole_fraction"].to_numpy(

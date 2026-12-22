@@ -77,7 +77,7 @@ N_MONTHS_PER_YEAR = 12
 
 MAUNA_LOA_CLOSE_THRESHOLD = 1.1
 """
-Annual-mean difference from Mauna Loa (ppm) which counts as close
+Annual mean difference from Mauna Loa (ppm) which counts as close
 
 The results section of the manuscript states this as approximately 1 ppm.
 """
@@ -97,10 +97,10 @@ As stated in the output requirements section of the manuscript.
 """
 
 NORTHERN_HEMISPHERE = "Northern hemisphere"
-"""Name of the northern hemisphere in our hemispheric-mean output"""
+"""Name of the northern hemisphere in our hemispheric mean output"""
 
 SOUTHERN_HEMISPHERE = "Southern hemisphere"
-"""Name of the southern hemisphere in our hemispheric-mean output"""
+"""Name of the southern hemisphere in our hemispheric mean output"""
 
 
 @cache
@@ -121,8 +121,8 @@ def get_output(
     Returns
     -------
     :
-        Our native resolution output, yearly global-mean,
-        monthly global-mean and monthly hemispheric-means
+        Our native resolution output, yearly global mean,
+        monthly global mean and monthly hemispheric means
         (see [local.historical_ghg_forcing_for_cmip7.results_figure.load_output][])
     """
     return load_output(gas, bundle_dir)
@@ -185,7 +185,7 @@ def get_last_year(gas: str, *, bundle_dir: Path) -> pint.Quantity:
     Returns
     -------
     :
-        Last year of our global-, annual-mean
+        Last year of our global annual mean
     """
     return Q(int(get_output(gas, bundle_dir=bundle_dir)[1]["year"].max()), "yr")
 
@@ -227,7 +227,7 @@ def get_global_annual_mean(
     gas: str, year: int | None = None, *, bundle_dir: Path
 ) -> pint.Quantity:
     """
-    Get our global-, annual-mean for a gas in a given year
+    Get our global annual mean for a gas in a given year
 
     Parameters
     ----------
@@ -245,7 +245,7 @@ def get_global_annual_mean(
     Returns
     -------
     :
-        Our global-, annual-mean in `year`
+        Our global annual mean in `year`
     """
     ours = get_output(gas, bundle_dir=bundle_dir)[1].to_series()
     if year is None:
@@ -305,7 +305,7 @@ def comparison_to_series(
     comparison: ComparisonTimeseries, units: str, yearly: bool
 ) -> pd.Series[float]:
     """
-    Get a (global-mean) comparison dataset as a series
+    Get a (global mean) comparison dataset as a series
 
     Parameters
     ----------
@@ -316,7 +316,7 @@ def comparison_to_series(
         Units to convert to
 
     yearly
-        Whether the data is annual-means
+        Whether the data is annual means
 
         If `True`, the result is indexed by (integer) year.
         Otherwise, by the middle of each month as a decimal year.
@@ -381,7 +381,7 @@ def max_abs(diff: pd.Series[float], units: str) -> pint.Quantity:
 
 def get_last_n_years_trend(gas: str, *, bundle_dir: Path) -> pint.Quantity:
     """
-    Get the linear trend in our global-, annual-mean over the last ten years
+    Get the linear trend in our global annual mean over the last ten years
 
     Parameters
     ----------
@@ -405,7 +405,7 @@ def get_last_n_years_trend(gas: str, *, bundle_dir: Path) -> pint.Quantity:
 
 def get_last_n_years_second_derivative(gas: str, *, bundle_dir: Path) -> pint.Quantity:
     """
-    Get the second derivative of our global-, annual-mean over the last ten years
+    Get the second derivative of our global annual mean over the last ten years
 
     From a quadratic fit.
     Negative means the trend is getting more negative
@@ -437,7 +437,7 @@ def load_seasonality(gas: str, *, bundle_dir: Path) -> xr.DataArray:
     """
     Load the seasonality term of our output
 
-    Our native resolution output is the sum of the global-, annual-mean
+    Our native resolution output is the sum of the global annual mean
     (interpolated to monthly values), the latitudinal gradient
     and this seasonality term.
     The equivalent species have no seasonality file of their own,
@@ -480,7 +480,7 @@ def get_last_n_years_seasonal_cycle(
     """
     Get the size of the seasonal cycle over the last ten years
 
-    The size is the peak-to-trough amplitude of the hemispheric-mean
+    The size is the peak-to-trough amplitude of the hemispheric mean
     of the seasonality term of our output (see [load_seasonality][])
     in each year, averaged over the years.
     Using the seasonality term means the size doesn't include
@@ -505,7 +505,7 @@ def get_last_n_years_seasonal_cycle(
     seasonality = load_seasonality(gas, bundle_dir=bundle_dir).sel(
         year=get_last_n_years(gas, bundle_dir=bundle_dir)
     )
-    # Same weighting as the hemispheric-means in the original run's output
+    # Same weighting as the hemispheric means in the original run's output
     weights = np.cos(np.deg2rad(seasonality["lat"]))
     in_region = {
         NORTHERN_HEMISPHERE: seasonality["lat"] > 0,
@@ -549,7 +549,7 @@ def get_last_n_years_relative_seasonal_cycle(
     :
         Size of the seasonal cycle in each of `regions`
         (see [get_last_n_years_seasonal_cycle][])
-        divided by the global-, annual-mean over the last ten years
+        divided by the global annual mean over the last ten years
     """
     mean = get_output(gas, bundle_dir=bundle_dir)[1].sel(
         year=get_last_n_years(gas, bundle_dir=bundle_dir)
@@ -578,7 +578,7 @@ def get_last_n_years_relative_lat_range(gas: str, *, bundle_dir: Path) -> pint.Q
     :
         Highest minus lowest value of our native resolution output,
         averaged over the last ten years, across latitudes,
-        divided by the global-, annual-mean over the last ten years
+        divided by the global annual mean over the last ten years
     """
     output = get_output(gas, bundle_dir=bundle_dir)
     years = get_last_n_years(gas, bundle_dir=bundle_dir)
@@ -624,7 +624,7 @@ def get_last_n_years_lat_gradient(gas: str, *, bundle_dir: Path) -> pint.Quantit
 @cache
 def get_diff_from_cmip6(gas: str, *, bundle_dir: Path) -> pd.Series[float]:
     """
-    Get the difference between our global-, annual-mean and CMIP6's
+    Get the difference between our global annual mean and CMIP6's
 
     Parameters
     ----------
@@ -751,7 +751,7 @@ def get_dataset_global_annual_mean(
     gas: str, dataset: Literal["CMIP6", "CMIP7"], *, bundle_dir: Path
 ) -> pd.Series[float]:
     """
-    Get a dataset's global-, annual-mean
+    Get a dataset's global annual mean
 
     Parameters
     ----------
@@ -767,7 +767,7 @@ def get_dataset_global_annual_mean(
     Returns
     -------
     :
-        Global-, annual-mean, by year, in our units
+        Global annual mean, by year, in our units
     """
     if dataset == "CMIP6":
         (cmip6,) = get_cmip6_comparisons(gas, "yr")
@@ -787,7 +787,7 @@ def get_increase(
     bundle_dir: Path,
 ) -> pint.Quantity:
     """
-    Get how much a dataset's global-, annual-mean increases between two years
+    Get how much a dataset's global annual mean increases between two years
 
     Parameters
     ----------
@@ -828,7 +828,7 @@ def get_bump_size(
     bundle_dir: Path,
 ) -> pint.Quantity:
     """
-    Get the size of a bump (or spike) in a dataset's global-, annual-mean
+    Get the size of a bump (or spike) in a dataset's global annual mean
 
     The size is how far the dataset rises above the straight line
     joining its values in `start` and `end`,
@@ -892,7 +892,7 @@ def get_short_term_oscillation_size(
     bundle_dir: Path,
 ) -> pint.Quantity:
     """
-    Get the size of the short-term oscillations in a dataset's global-, annual-mean
+    Get the size of the short-term oscillations in a dataset's global annual mean
 
     The size is the standard deviation of the dataset's deviation from its
     [SHORT_TERM_OSCILLATION_WINDOW][]-year centred running mean,
@@ -1037,7 +1037,7 @@ def get_obs_network_years(gas: str, *, bundle_dir: Path) -> tuple[int, int]:
     Returns
     -------
     :
-        First and last year of the observation network's global-, annual-mean
+        First and last year of the observation network's global annual mean
     """
     years = xr.load_dataset(
         bundle_dir
@@ -1058,7 +1058,7 @@ def get_seasonality_diff_from_observed_average(
 
     Both are averaged over the observation network period.
     The observed average seasonality is the relative seasonality
-    multiplied by the observation network's average global-, annual-mean
+    multiplied by the observation network's average global annual mean
     (which undoes the division used to calculate the relative seasonality).
 
     Parameters
@@ -1100,7 +1100,7 @@ def get_max_lat_gradient_eof_area_weighted_mean(*, bundle_dir: Path) -> pint.Qua
 
     Uses the EOFs our output is built from,
     i.e. the ones the original run kept, for every gas.
-    The weights are cos(latitude), as in the original run's global-mean.
+    The weights are cos(latitude), as in the original run's global mean.
     On our grid of equal-width latitudinal bands,
     these are exactly proportional to each band's area
     (sin(c + h) - sin(c - h) = 2 cos(c) sin(h)).
@@ -1167,7 +1167,7 @@ def get_max_abs_diff_from_cmip6_obs_network(
 
 def get_noaa_global_mean(gas: str) -> ComparisonTimeseries:
     """
-    Get NOAA's global-mean monthly record (seasonal cycle included)
+    Get NOAA's global mean monthly record (seasonal cycle included)
 
     Parameters
     ----------
@@ -1177,7 +1177,7 @@ def get_noaa_global_mean(gas: str) -> ComparisonTimeseries:
     Returns
     -------
     :
-        NOAA's global-mean monthly record
+        NOAA's global mean monthly record
     """
     (res,) = (
         c for c in get_noaa_comparisons(gas, deseasonalised=False) if not c.is_spatial
@@ -1189,7 +1189,7 @@ def get_noaa_global_mean(gas: str) -> ComparisonTimeseries:
 @cache
 def get_diff_from_noaa_monthly(gas: str, *, bundle_dir: Path) -> pd.Series[float]:
     """
-    Get the difference between our global-mean monthly and NOAA's
+    Get the difference between our global mean monthly and NOAA's
 
     Parameters
     ----------
@@ -1214,7 +1214,7 @@ def get_diff_from_noaa_monthly(gas: str, *, bundle_dir: Path) -> pd.Series[float
 
 def to_complete_year_annual_means(values: pd.Series[float]) -> pd.Series[float]:
     """
-    Get the annual-mean of a monthly series, for the years with all twelve months
+    Get the annual mean of a monthly series, for the years with all twelve months
 
     Parameters
     ----------
@@ -1224,7 +1224,7 @@ def to_complete_year_annual_means(values: pd.Series[float]) -> pd.Series[float]:
     Returns
     -------
     :
-        Annual-means, indexed by (integer) year
+        Annual means, indexed by (integer) year
     """
     grouped = values.groupby(np.floor(values.index).astype(int))
 
@@ -1234,12 +1234,12 @@ def to_complete_year_annual_means(values: pd.Series[float]) -> pd.Series[float]:
 @cache
 def get_diff_from_noaa_trend(gas: str, *, bundle_dir: Path) -> pd.Series[float]:
     """
-    Get the difference between our global-, annual-mean and NOAA's global-mean trend
+    Get the difference between our global annual mean and NOAA's global mean trend
 
-    NOAA's trend is its global-mean with the seasonal cycle removed.
-    It is monthly, so we take its annual-mean
+    NOAA's trend is its global mean with the seasonal cycle removed.
+    It is monthly, so we take its annual mean
     (for the years with all twelve months)
-    to compare with our global-, annual-mean.
+    to compare with our global annual mean.
 
     Parameters
     ----------
@@ -1323,7 +1323,7 @@ def get_diff_from_mauna_loa(*, bundle_dir: Path) -> pd.Series[float]:
 
 def get_annual_diff_from_mauna_loa(*, bundle_dir: Path) -> pd.Series[float]:
     """
-    Get the annual-mean difference between our CO2 and NOAA's Mauna Loa record
+    Get the annual mean difference between our CO2 and NOAA's Mauna Loa record
 
     Only years with all twelve months are included.
 
@@ -1335,7 +1335,7 @@ def get_annual_diff_from_mauna_loa(*, bundle_dir: Path) -> pd.Series[float]:
     Returns
     -------
     :
-        Annual-mean difference, by year
+        Annual mean difference, by year
     """
     return to_complete_year_annual_means(get_diff_from_mauna_loa(bundle_dir=bundle_dir))
 
@@ -1347,7 +1347,7 @@ def get_mauna_loa_close_start_year(threshold: float, *, bundle_dir: Path) -> int
     Parameters
     ----------
     threshold
-        Annual-mean difference (in our units) which counts as close
+        Annual mean difference (in our units) which counts as close
 
     bundle_dir
         Directory in which to keep the original run's bundle
@@ -1355,7 +1355,7 @@ def get_mauna_loa_close_start_year(threshold: float, *, bundle_dir: Path) -> int
     Returns
     -------
     :
-        First year from which every annual-mean difference
+        First year from which every annual mean difference
         is no bigger than `threshold`
     """
     diff = get_annual_diff_from_mauna_loa(bundle_dir=bundle_dir)
@@ -1444,7 +1444,7 @@ def get_diff_from_igcc(
     gas: str, start: int | None = None, *, bundle_dir: Path
 ) -> pd.Series[float]:
     """
-    Get the difference between our global-, annual-mean and IGCC's
+    Get the difference between our global annual mean and IGCC's
 
     Parameters
     ----------
@@ -1479,7 +1479,7 @@ The first year or two look like the start of AGAGE's model run,
 rather than real differences
 (e.g. AGAGE's CH4 is 34 ppb below ours in its first year, 1986,
 then in line with the rest of the record from 1987,
-while NOAA's global-mean is close to AGAGE's from 1988).
+while NOAA's global mean is close to AGAGE's from 1988).
 """
 
 SPECIES_BY_SPECIES_AGAGE_GASES = tuple(
@@ -1493,7 +1493,7 @@ SPECIES_BY_SPECIES_AGAGE_GASES = tuple(
 
 def get_diff_from_agage(gas: str, *, bundle_dir: Path) -> pd.Series[float]:
     """
-    Get the difference between our global-, annual-mean and AGAGE's
+    Get the difference between our global annual mean and AGAGE's
 
     AGAGE's first [AGAGE_SPIN_UP_YEARS][] years are left out.
 
@@ -1524,7 +1524,7 @@ def get_max_abs_diff_from_agage(
     gas: str, start: int | None = None, *, bundle_dir: Path
 ) -> pint.Quantity:
     """
-    Get the max absolute difference between our global-, annual-mean and AGAGE's
+    Get the max absolute difference between our global annual mean and AGAGE's
 
     AGAGE's first [AGAGE_SPIN_UP_YEARS][] years are left out
     (see [get_diff_from_agage][]).
@@ -1560,7 +1560,7 @@ def get_species_by_species_max_abs_diff_from_agage_radiative_effect(
     Get the largest approx. radiative effect of the difference from AGAGE
 
     Over [SPECIES_BY_SPECIES_AGAGE_GASES][],
-    of the max absolute difference between our global-, annual-mean and AGAGE's.
+    of the max absolute difference between our global annual mean and AGAGE's.
 
     Parameters
     ----------
@@ -1586,7 +1586,7 @@ def get_species_by_species_max_abs_diff_from_agage_radiative_effect(
 
 def get_noaa_global_mean_start_year(gas: str) -> int:
     """
-    Get the first year of NOAA's global-mean record
+    Get the first year of NOAA's global mean record
 
     Parameters
     ----------
@@ -1596,14 +1596,14 @@ def get_noaa_global_mean_start_year(gas: str) -> int:
     Returns
     -------
     :
-        First year of NOAA's global-mean record
+        First year of NOAA's global mean record
     """
     return int(np.floor(get_noaa_global_mean(gas).data[TIME_COLUMN].min()))
 
 
 def get_max_abs_diff_from_igcc_noaa_era(gas: str, *, bundle_dir: Path) -> pint.Quantity:
     """
-    Get the max absolute difference from IGCC over the years NOAA's global-mean covers
+    Get the max absolute difference from IGCC over the years NOAA's global mean covers
 
     IGCC's record is based on the observation networks over these years
     (NOAA alone for CO2; for CH4 and N2O, the average of NOAA and AGAGE from 2019 on
@@ -1636,7 +1636,7 @@ def get_max_abs_diff_from_igcc_before_noaa_era(
     gas: str, *, bundle_dir: Path
 ) -> pint.Quantity:
     """
-    Get the max absolute difference from IGCC before NOAA's global-mean starts
+    Get the max absolute difference from IGCC before NOAA's global mean starts
 
     Parameters
     ----------
@@ -1689,7 +1689,7 @@ def get_max_abs_igcc_diff_from_cmip6_before_ar6_network(
     -------
     :
         Maximum absolute difference between IGCC's and CMIP6's
-        global-, annual-mean, before [AR6_NETWORK_START_YEARS][]
+        global annual mean, before [AR6_NETWORK_START_YEARS][]
     """
     units = get_units(gas, bundle_dir=bundle_dir)
     igcc = comparison_to_series(get_igcc_comparison(gas), units, yearly=True)
@@ -1702,9 +1702,9 @@ def get_max_abs_igcc_diff_from_cmip6_before_ar6_network(
 
 def get_max_abs_igcc_diff_from_noaa(gas: str, *, bundle_dir: Path) -> pint.Quantity:
     """
-    Get the max absolute difference between IGCC's and NOAA's global-, annual-mean
+    Get the max absolute difference between IGCC's and NOAA's global annual mean
 
-    NOAA's annual-mean is the mean of its monthly global-mean,
+    NOAA's annual mean is the mean of its monthly global mean,
     for the years with all twelve months.
 
     Parameters
@@ -1753,7 +1753,7 @@ def get_mean_abs_diff_from_igcc_noaa_era(
     gas: str, *, bundle_dir: Path
 ) -> pint.Quantity:
     """
-    Get the mean absolute difference from IGCC over the years NOAA's global-mean covers
+    Get the mean absolute difference from IGCC over the years NOAA's global mean covers
 
     Parameters
     ----------
@@ -1778,10 +1778,10 @@ def get_mean_abs_diff_from_igcc_noaa_era(
 
 def get_mean_abs_diff_from_uci_ch4(*, bundle_dir: Path) -> pint.Quantity:
     """
-    Get the mean absolute difference between our global-mean CH4 and UCI's
+    Get the mean absolute difference between our global mean CH4 and UCI's
 
     UCI's record is quarterly.
-    Each UCI value is compared with the mean of our global-mean monthly
+    Each UCI value is compared with the mean of our global mean monthly
     over the three months of the calendar quarter which contains the UCI value's time.
     In practice, UCI's times are the middle of a month,
     mostly March, June, September and December
@@ -1831,15 +1831,15 @@ def get_area_weighted_network_global_mean(
     gas: str, network: str, *, bundle_dir: Path
 ) -> pd.Series[float]:
     """
-    Get a network's global-, annual-mean, directly from its observations
+    Get a network's global annual mean, directly from its observations
 
     Each month, the observations in each of the original run's
     latitude-longitude bins are averaged.
     The bins' averages are then averaged, weighted by each bin's area,
     using only the bins which contain observations.
-    No gap filling is done, so this is only an estimate of the global-mean
+    No gap filling is done, so this is only an estimate of the global mean
     over the area the network covers.
-    The annual-mean is the mean of these monthly values,
+    The annual mean is the mean of these monthly values,
     for the years with all twelve months.
 
     Parameters
@@ -1856,7 +1856,7 @@ def get_area_weighted_network_global_mean(
     Returns
     -------
     :
-        Global-, annual-mean, indexed by year, in our units
+        Global annual mean, indexed by year, in our units
     """
     obs = get_cfc12_like_all_data_with_bins(gas, bundle_dir)
     (obs_units,) = obs["unit"].unique()
@@ -1893,10 +1893,10 @@ def get_area_weighted_network_global_mean(
 @cache
 def get_network_global_mean_comparison(gas: str, *, bundle_dir: Path) -> pd.DataFrame:
     """
-    Get NOAA's and AGAGE's global-, annual-means and ours, over the years they all cover
+    Get NOAA's and AGAGE's global annual means and ours, over the years they all cover
 
     See [get_area_weighted_network_global_mean][] for how the networks'
-    global-means are calculated.
+    global means are calculated.
 
     Parameters
     ----------
@@ -1909,7 +1909,7 @@ def get_network_global_mean_comparison(gas: str, *, bundle_dir: Path) -> pd.Data
     Returns
     -------
     :
-        Global-, annual-means, indexed by year,
+        Global annual means, indexed by year,
         with columns "NOAA", "AGAGE" and "ours"
     """
     return pd.DataFrame(
@@ -1925,7 +1925,7 @@ def get_network_global_mean_comparison(gas: str, *, bundle_dir: Path) -> pd.Data
 
 def is_global_mean_from_source(gas: str, source: str, *, bundle_dir: Path) -> bool:
     """
-    Get whether a gas' global-, annual-mean comes from a source, rather than the network
+    Get whether a gas' global annual mean comes from a source, rather than the network
 
     Parameters
     ----------
@@ -1941,7 +1941,7 @@ def is_global_mean_from_source(gas: str, source: str, *, bundle_dir: Path) -> bo
     Returns
     -------
     :
-        Whether `source` replaces the observation network's global-, annual-mean
+        Whether `source` replaces the observation network's global annual mean
     """
     supplement = get_global_mean_supplement(gas, bundle_dir)
     if supplement is None:
@@ -1960,7 +1960,7 @@ def is_global_mean_from_source(gas: str, source: str, *, bundle_dir: Path) -> bo
 
 
 TRUDINGER_GASES = ("cf4", "c2f6", "c3f8")
-"""Gases whose global-, annual-mean includes Trudinger et al. (2016) data"""
+"""Gases whose global annual mean includes Trudinger et al. (2016) data"""
 
 
 HARMONISATION_TRANSITION_YEARS = 100
@@ -2036,7 +2036,7 @@ def get_trudinger_years(*, bundle_dir: Path) -> pint.Quantity:
     for gas in TRUDINGER_GASES:
         supplement = get_global_mean_supplement(gas, bundle_dir)
         if supplement is None:
-            msg = f"No global-mean source for {gas=}"
+            msg = f"No global mean source for {gas=}"
             raise AssertionError(msg)
 
         years = supplement[1]["year"]
@@ -2329,7 +2329,7 @@ MAX_LAT_GRADIENT_FRACTION = 0.5
 """
 Largest magnitude of the latitudinal gradient's most negative value
 
-As a fraction of the global-mean.
+As a fraction of the global mean.
 
 Mirrors the `0.5 * month_da` in the original run's
 `1305_sf6-like_create-pieces-for-gridding`
@@ -2338,7 +2338,7 @@ and `1405_c4f10-like_create-pieces-for-gridding` notebooks.
 
 MAX_SEASONALITY_FRACTION = 0.35
 """
-Largest the seasonality can be, as a fraction of the global-mean
+Largest the seasonality can be, as a fraction of the global mean
 
 Mirrors `max_reasonable_seasonality_frac = 0.35`
 in the original run's `1305_sf6-like_create-pieces-for-gridding` notebook.
@@ -2362,7 +2362,7 @@ def load_monthly_pieces(
     Returns
     -------
     :
-        Global-, annual-mean (interpolated to monthly steps),
+        Global annual mean (interpolated to monthly steps),
         latitudinal gradient and seasonality,
         over the years they all cover and which are in the published output
         (the pieces can run beyond the last year which is written)
@@ -2389,7 +2389,7 @@ def get_lat_gradient_capped_years(gas: str, *, bundle_dir: Path) -> np.ndarray:
     Get the years in which the latitudinal gradient was scaled down
 
     In these months, the latitudinal gradient's most negative value
-    is exactly [MAX_LAT_GRADIENT_FRACTION][] of the global-mean.
+    is exactly [MAX_LAT_GRADIENT_FRACTION][] of the global mean.
 
     Parameters
     ----------
@@ -2418,7 +2418,7 @@ def get_seasonality_capped_years(gas: str, *, bundle_dir: Path) -> np.ndarray:
     Get the years in which the seasonality was scaled down
 
     In these years, the seasonality's largest magnitude
-    is exactly [MAX_SEASONALITY_FRACTION][] of the global-mean.
+    is exactly [MAX_SEASONALITY_FRACTION][] of the global mean.
 
     Parameters
     ----------
@@ -2661,7 +2661,7 @@ def get_min_lat_gradient_first_eof_variance(
 
 def get_annual_mean_at_lat(gas: str, lat: float, *, bundle_dir: Path) -> xr.DataArray:
     """
-    Get the annual-mean of our native resolution output in a latitudinal bin
+    Get the annual mean of our native resolution output in a latitudinal bin
 
     Parameters
     ----------
@@ -2677,7 +2677,7 @@ def get_annual_mean_at_lat(gas: str, lat: float, *, bundle_dir: Path) -> xr.Data
     Returns
     -------
     :
-        Annual-mean in the bin, by year
+        Annual mean in the bin, by year
     """
     native = get_output(gas, bundle_dir=bundle_dir)[0]
 
@@ -2716,7 +2716,7 @@ def load_menking(gas: str, *, bundle_dir: Path) -> tuple[pd.Series[float], float
 
 def get_n2o_menking_offset(*, bundle_dir: Path) -> pint.Quantity:
     """
-    Get the offset between our N2O global-, annual-mean and Menking et al. (2025)
+    Get the offset between our N2O global annual mean and Menking et al. (2025)
 
     In the first year of the observation network period,
     which is where the original run harmonises them.
@@ -2729,7 +2729,7 @@ def get_n2o_menking_offset(*, bundle_dir: Path) -> pint.Quantity:
     Returns
     -------
     :
-        Observation network-derived global-, annual-mean minus Menking et al. (2025)
+        Observation network-derived global annual mean minus Menking et al. (2025)
     """
     menking, _ = load_menking("n2o", bundle_dir=bundle_dir)
     harmonisation_year = get_obs_network_years("n2o", bundle_dir=bundle_dir)[0]
@@ -2747,7 +2747,7 @@ def get_n2o_menking_offset(*, bundle_dir: Path) -> pint.Quantity:
 
 def get_co2_mauna_loa_offset(*, bundle_dir: Path) -> pint.Quantity:
     """
-    Get the offset between our CO2 global-, annual-mean and the Mauna Loa merged record
+    Get the offset between our CO2 global annual mean and the Mauna Loa merged record
 
     In the first year of the observation network period,
     which is where the original run harmonises them
@@ -2761,7 +2761,7 @@ def get_co2_mauna_loa_offset(*, bundle_dir: Path) -> pint.Quantity:
     Returns
     -------
     :
-        Observation network-derived global-, annual-mean minus the merged record
+        Observation network-derived global annual mean minus the merged record
     """
     merged = load_co2_mauna_loa_merged(bundle_dir=bundle_dir)
     harmonisation_year = get_obs_network_years("co2", bundle_dir=bundle_dir)[0]
@@ -3293,12 +3293,12 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
         add(
             f"{gas}-last-10-years-trend",
             partial(get_last_n_years_trend, gas, bundle_dir=bundle_dir),
-            "linear trend in the global-, annual-mean over the last ten years",
+            "linear trend in the global annual mean over the last ten years",
         )
         add(
             f"{gas}-last-10-years-second-derivative",
             partial(get_last_n_years_second_derivative, gas, bundle_dir=bundle_dir),
-            "second derivative of the global-, annual-mean over the last ten years",
+            "second derivative of the global annual mean over the last ten years",
         )
         if gas in seasonal_cycle_regions:
             add(
@@ -3320,25 +3320,25 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             f"{gas}-diff-from-cmip6-all",
             gas,
             partial(get_max_abs_diff_from_cmip6, gas, bundle_dir=bundle_dir),
-            "max abs difference from CMIP6 global-, annual-mean, all years",
+            "max abs difference from CMIP6 global annual mean, all years",
         )
         add(
             f"{gas}-diff-from-cmip6-all-year",
             partial(get_year_of_max_abs_diff_from_cmip6, gas, bundle_dir=bundle_dir),
-            "year of max abs difference from CMIP6 global-, annual-mean",
+            "year of max abs difference from CMIP6 global annual mean",
         )
         add_with_radiative_effect(
             f"{gas}-diff-from-cmip6-1850-on",
             gas,
             partial(get_max_abs_diff_from_cmip6, gas, 1850, bundle_dir=bundle_dir),
-            "max abs difference from CMIP6 global-, annual-mean, 1850 onwards",
+            "max abs difference from CMIP6 global annual mean, 1850 onwards",
         )
         add(
             f"{gas}-diff-from-cmip6-1850-on-year",
             partial(
                 get_year_of_max_abs_diff_from_cmip6, gas, 1850, bundle_dir=bundle_dir
             ),
-            "year of max abs difference from CMIP6 global-, annual-mean, 1850 onwards",
+            "year of max abs difference from CMIP6 global annual mean, 1850 onwards",
         )
 
     add(
@@ -3361,48 +3361,48 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
         add(
             f"{gas}-last-year",
             partial(get_last_year, gas, bundle_dir=bundle_dir),
-            "last year of our global-, annual-mean",
+            "last year of our global annual mean",
         )
         add(
             f"{gas}-cmip6-last-year",
             lambda gas=gas: Q(
                 int(get_diff_from_cmip6(gas, bundle_dir=bundle_dir).index.max()), "yr"
             ),
-            "last year of CMIP6's global-, annual-mean",
+            "last year of CMIP6's global annual mean",
         )
         add(
             f"{gas}-global-annual-mean-cmip6-last-year",
             partial(
                 get_global_annual_mean, gas, CMIP6_LAST_YEAR, bundle_dir=bundle_dir
             ),
-            f"our global-, annual-mean in {CMIP6_LAST_YEAR} "
+            f"our global annual mean in {CMIP6_LAST_YEAR} "
             "(the last year of CMIP6's historical dataset)",
         )
         add(
             f"{gas}-global-annual-mean-last-year",
             partial(get_global_annual_mean, gas, bundle_dir=bundle_dir),
-            "our global-, annual-mean in the last year of our output",
+            "our global annual mean in the last year of our output",
         )
         add(
             f"{gas}-obs-network-start",
             lambda gas=gas: Q(
                 get_obs_network_years(gas, bundle_dir=bundle_dir)[0], "yr"
             ),
-            "first year of the observation network's global-, annual-mean",
+            "first year of the observation network's global annual mean",
         )
         add(
             f"{gas}-obs-network-end",
             lambda gas=gas: Q(
                 get_obs_network_years(gas, bundle_dir=bundle_dir)[1], "yr"
             ),
-            "last year of the observation network's global-, annual-mean",
+            "last year of the observation network's global annual mean",
         )
         add(
             f"{gas}-diff-from-cmip6-obs-network",
             partial(
                 get_max_abs_diff_from_cmip6_obs_network, gas, bundle_dir=bundle_dir
             ),
-            "max abs difference from CMIP6 global-, annual-mean, "
+            "max abs difference from CMIP6 global annual mean, "
             "from the start of the observation network",
         )
 
@@ -3484,12 +3484,12 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
         "max-lat-gradient-fraction",
         lambda: Q(MAX_LAT_GRADIENT_FRACTION, "dimensionless"),
         "largest the latitudinal gradient's most negative value can be "
-        "as a fraction of the global-mean",
+        "as a fraction of the global mean",
     )
     add(
         "max-seasonality-fraction",
         lambda: Q(MAX_SEASONALITY_FRACTION, "dimensionless"),
-        "largest the seasonality can be as a fraction of the global-mean",
+        "largest the seasonality can be as a fraction of the global mean",
     )
     for tag, getter, gases, description in (
         (
@@ -3606,7 +3606,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
     add(
         "n2o-menking-offset",
         partial(get_n2o_menking_offset, bundle_dir=bundle_dir),
-        "N2O observation network global-, annual-mean minus Menking et al. (2025) "
+        "N2O observation network global annual mean minus Menking et al. (2025) "
         "in the harmonisation year",
     )
     add(
@@ -3617,7 +3617,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
     add(
         "co2-mauna-loa-offset",
         partial(get_co2_mauna_loa_offset, bundle_dir=bundle_dir),
-        "CO2 observation network global-, annual-mean minus the Mauna Loa merged "
+        "CO2 observation network global annual mean minus the Mauna Loa merged "
         "record in the harmonisation year",
     )
     for i, (tag, description) in enumerate(
@@ -3768,7 +3768,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
         partial(
             get_last_n_years_relative_lat_range, "hfc134aeq", bundle_dir=bundle_dir
         ),
-        "range across latitudes over the last ten years, relative to the global-mean",
+        "range across latitudes over the last ten years, relative to the global mean",
     )
     add(
         "hfc134aeq-last-10-years-relative-seasonal-cycle",
@@ -3779,7 +3779,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             bundle_dir=bundle_dir,
         ),
         "mean peak-to-trough seasonal cycle over the last ten years "
-        "(northern hemisphere, southern hemisphere), relative to the global-mean",
+        "(northern hemisphere, southern hemisphere), relative to the global mean",
     )
 
     for gas in ("co2", "n2o"):
@@ -3789,7 +3789,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
                 get_diff_from_noaa_monthly(gas, bundle_dir=bundle_dir),
                 get_units(gas, bundle_dir=bundle_dir),
             ),
-            "max abs difference from NOAA global-mean monthly",
+            "max abs difference from NOAA global mean monthly",
         )
         add(
             f"{gas}-trend-diff-from-noaa",
@@ -3797,8 +3797,8 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
                 get_diff_from_noaa_trend(gas, bundle_dir=bundle_dir),
                 get_units(gas, bundle_dir=bundle_dir),
             ),
-            "max abs difference between our global-, annual-mean "
-            "and the annual-mean of NOAA's global-mean trend (seasonal cycle removed)",
+            "max abs difference between our global annual mean "
+            "and the annual mean of NOAA's global mean trend (seasonal cycle removed)",
         )
         add(
             f"{gas}-diff-from-igcc",
@@ -3806,7 +3806,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
                 get_diff_from_igcc(gas, bundle_dir=bundle_dir),
                 get_units(gas, bundle_dir=bundle_dir),
             ),
-            "max abs difference from IGCC global-, annual-mean, "
+            "max abs difference from IGCC global annual mean, "
             "over all the years both cover",
         )
 
@@ -3814,21 +3814,21 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
         add(
             f"{gas}-diff-from-igcc-noaa-era",
             partial(get_max_abs_diff_from_igcc_noaa_era, gas, bundle_dir=bundle_dir),
-            "max abs difference from IGCC global-, annual-mean, "
-            "over the years NOAA's global-mean covers",
+            "max abs difference from IGCC global annual mean, "
+            "over the years NOAA's global mean covers",
         )
         add(
             f"{gas}-diff-from-igcc-before-noaa-era",
             partial(
                 get_max_abs_diff_from_igcc_before_noaa_era, gas, bundle_dir=bundle_dir
             ),
-            "max abs difference from IGCC global-, annual-mean, "
-            "before NOAA's global-mean starts",
+            "max abs difference from IGCC global annual mean, "
+            "before NOAA's global mean starts",
         )
         add(
             f"{gas}-noaa-global-mean-start",
             lambda gas=gas: Q(get_noaa_global_mean_start_year(gas), "yr"),
-            "first year of NOAA's global-mean record",
+            "first year of NOAA's global mean record",
         )
 
     # CO2
@@ -3869,8 +3869,8 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
     add(
         "co2-annual-diff-from-mauna-loa-close-start",
         lambda: Q(mauna_loa_close_start(), "yr"),
-        "first year from which our annual-mean in Mauna Loa's band stays within "
-        f"{MAUNA_LOA_CLOSE_THRESHOLD} ppm of NOAA's Mauna Loa annual-mean",
+        "first year from which our annual mean in Mauna Loa's band stays within "
+        f"{MAUNA_LOA_CLOSE_THRESHOLD} ppm of NOAA's Mauna Loa annual mean",
     )
     add(
         "co2-mauna-loa-lat-bin",
@@ -3885,7 +3885,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             ],
             co2_units,
         ),
-        "max abs annual-mean difference from NOAA's Mauna Loa record, "
+        "max abs annual mean difference from NOAA's Mauna Loa record, "
         "from the year it stays close",
     )
     for stat in ("min", "max"):
@@ -3899,7 +3899,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
                 ),
                 co2_units,
             ),
-            f"{stat} annual-mean difference from NOAA's Mauna Loa record, "
+            f"{stat} annual mean difference from NOAA's Mauna Loa record, "
             "before the year it stays close",
         )
 
@@ -3907,12 +3907,12 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
         add(
             f"{prefix}-1943-1948-increase",
             partial(get_increase, "co2", 1943, 1948, dataset, bundle_dir=bundle_dir),
-            f"increase in {dataset}'s global-, annual-mean from 1943 to 1948",
+            f"increase in {dataset}'s global annual mean from 1943 to 1948",
         )
         add(
             f"{prefix}-1973-spike",
             partial(get_bump_size, "co2", 1971, 1975, dataset, bundle_dir=bundle_dir),
-            f"how far {dataset}'s global-, annual-mean rises above the straight line "
+            f"how far {dataset}'s global annual mean rises above the straight line "
             "joining its 1971 and 1975 values",
         )
 
@@ -3923,7 +3923,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             / get_short_term_oscillation_size("co2", "CMIP6", bundle_dir=bundle_dir)
         ).to("dimensionless"),
         "size of CMIP7's short-term oscillations divided by CMIP6's "
-        "(standard deviation of the global-, annual-mean's deviation from its "
+        "(standard deviation of the global annual mean's deviation from its "
         f"{SHORT_TERM_OSCILLATION_WINDOW}-year centred running mean, "
         f"years {SHORT_TERM_OSCILLATION_PERIOD[0]}-{SHORT_TERM_OSCILLATION_PERIOD[1]})",
     )
@@ -3935,7 +3935,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             get_diff_from_noaa_monthly("ch4", bundle_dir=bundle_dir),
             get_units("ch4", bundle_dir=bundle_dir),
         ),
-        "mean abs difference from NOAA global-mean monthly",
+        "mean abs difference from NOAA global mean monthly",
     )
     add(
         "ch4-diff-from-agage-mean",
@@ -3943,20 +3943,20 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             get_diff_from_agage("ch4", bundle_dir=bundle_dir),
             get_units("ch4", bundle_dir=bundle_dir),
         ),
-        "mean abs difference from AGAGE's global-, annual-mean",
+        "mean abs difference from AGAGE's global annual mean",
     )
     add(
         "ch4-diff-from-agage-start",
         lambda: Q(
             int(get_diff_from_agage("ch4", bundle_dir=bundle_dir).index.min()), "yr"
         ),
-        "first year of the comparison with AGAGE's global-, annual-mean",
+        "first year of the comparison with AGAGE's global annual mean",
     )
     add(
         "ch4-diff-from-igcc-noaa-era-mean",
         partial(get_mean_abs_diff_from_igcc_noaa_era, "ch4", bundle_dir=bundle_dir),
-        "mean abs difference from IGCC global-, annual-mean, "
-        "over the years NOAA's global-mean covers",
+        "mean abs difference from IGCC global annual mean, "
+        "over the years NOAA's global mean covers",
     )
     for gas in ("ch4", "n2o"):
         add(
@@ -3966,7 +3966,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
                 gas,
                 bundle_dir=bundle_dir,
             ),
-            "max abs difference between IGCC's and CMIP6's global-, annual-mean "
+            "max abs difference between IGCC's and CMIP6's global annual mean "
             f"before {AR6_NETWORK_START_YEARS[gas]} "
             "(when AR6, which IGCC uses, switches to the observation networks)",
         )
@@ -3978,7 +3978,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
                 ],
                 get_units(gas, bundle_dir=bundle_dir),
             ),
-            "max abs difference from IGCC global-, annual-mean "
+            "max abs difference from IGCC global annual mean "
             f"before {AR6_NETWORK_START_YEARS[gas]} "
             "(when AR6, which IGCC uses, switches to the observation networks)",
         )
@@ -3991,13 +3991,13 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
     add(
         "ch4-igcc-diff-from-noaa",
         partial(get_max_abs_igcc_diff_from_noaa, "ch4", bundle_dir=bundle_dir),
-        "max abs difference between IGCC's and NOAA's global-, annual-mean",
+        "max abs difference between IGCC's and NOAA's global annual mean",
     )
     add(
         "ch4-monthly-diff-from-uci",
         partial(get_mean_abs_diff_from_uci_ch4, bundle_dir=bundle_dir),
-        "mean abs difference from UCI global-mean quarterly "
-        "(our global-mean monthly averaged over each calendar quarter)",
+        "mean abs difference from UCI global mean quarterly "
+        "(our global mean monthly averaged over each calendar quarter)",
     )
 
     # N2O
@@ -4006,7 +4006,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
         partial(
             get_cmip6_feature_size, "n2o", 1750, 1850, "spike", bundle_dir=bundle_dir
         ),
-        "how far CMIP6 global-, annual-mean rises above ours, 1750 to 1850",
+        "how far CMIP6 global annual mean rises above ours, 1750 to 1850",
     )
 
     # CFC-12
@@ -4018,8 +4018,8 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
     add(
         "cfc12-network-global-means-common-min-year",
         lambda: Q(int(network_global_means().index.min()), "yr"),
-        "first year in which NOAA's and AGAGE's area-weighted global-, "
-        "annual-means and ours are all available",
+        "first year in which NOAA's and AGAGE's area-weighted global "
+        "annual means and ours are all available",
     )
 
     for network in ("NOAA", "AGAGE"):
@@ -4033,7 +4033,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
                 ),
                 cfc12_units,
             ),
-            f"mean of ({network}'s area-weighted global-, annual-mean "
+            f"mean of ({network}'s area-weighted global annual mean "
             "minus ours) over the years both networks cover (signed)",
         )
 
@@ -4045,13 +4045,13 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
     add(
         "cfc12-agage-12-box-global-mean-minus-ours-mean",
         lambda: Q(float(agage_12_box_minus_ours_network_years().mean()), cfc12_units),
-        "mean of (AGAGE's 12-box model global-, annual-mean minus ours) "
+        "mean of (AGAGE's 12-box model global annual mean minus ours) "
         "over the years the network comparison covers (signed)",
     )
     add(
         "cfc12-agage-12-box-global-mean-minus-ours-min",
         lambda: Q(float(agage_12_box_minus_ours_network_years().min()), cfc12_units),
-        "smallest (AGAGE's 12-box model global-, annual-mean minus ours) "
+        "smallest (AGAGE's 12-box model global annual mean minus ours) "
         "over the years the network comparison covers (signed)",
     )
 
@@ -4061,8 +4061,8 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             network_global_means()["AGAGE"] - network_global_means()["NOAA"],
             cfc12_units,
         ),
-        "mean abs difference between AGAGE's and NOAA's area-weighted global-, "
-        "annual-means, over the years both cover",
+        "mean abs difference between AGAGE's and NOAA's area-weighted global "
+        "annual means, over the years both cover",
     )
     add(
         "cfc12-agage-noaa-global-mean-diff-relative-mean-abs",
@@ -4077,8 +4077,8 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             ),
             "dimensionless",
         ),
-        "mean abs difference between AGAGE's and NOAA's area-weighted global-, "
-        "annual-means, relative to our global-, annual-mean, "
+        "mean abs difference between AGAGE's and NOAA's area-weighted global "
+        "annual means, relative to our global annual mean, "
         "over the years both cover",
     )
 
@@ -4091,7 +4091,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             bundle_dir=bundle_dir,
         ),
         "whether Daniel et al. (2022) replaces the observation network's "
-        "CFC-12 global-, annual-mean",
+        "CFC-12 global annual mean",
     )
     add(
         "cfc12-diff-from-igcc",
@@ -4099,7 +4099,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             get_diff_from_igcc("cfc12", bundle_dir=bundle_dir),
             get_units("cfc12", bundle_dir=bundle_dir),
         ),
-        "max abs difference from IGCC global-, annual-mean, all years both cover",
+        "max abs difference from IGCC global annual mean, all years both cover",
     )
 
     # Equivalent species
@@ -4114,7 +4114,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             ),
             get_units("cfc12eq", bundle_dir=bundle_dir),
         ),
-        "min abs difference from CMIP6 global-, annual-mean, 1989 onwards",
+        "min abs difference from CMIP6 global annual mean, 1989 onwards",
     )
     add(
         "cfc12eq-diff-from-cmip6-radiative-efficiency-share",
@@ -4158,7 +4158,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             f"{gas}-diff-from-igcc-last-year",
             gas,
             partial(get_diff_from_igcc_last_year, gas, bundle_dir=bundle_dir),
-            "difference from IGCC global-, annual-mean in the last year both cover",
+            "difference from IGCC global annual mean in the last year both cover",
         )
         add(
             f"{gas}-diff-from-igcc-{share_tag}-share",
@@ -4179,14 +4179,14 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
                 ),
             ),
             "approx. radiative effect of the max abs difference from IGCC "
-            "global-, annual-mean",
+            "global annual mean",
         )
 
     n2o_agage_close_start = 1990
     add(
         "n2o-diff-from-agage",
         partial(get_max_abs_diff_from_agage, "n2o", bundle_dir=bundle_dir),
-        "max abs difference from AGAGE's global-, annual-mean",
+        "max abs difference from AGAGE's global annual mean",
     )
     add(
         f"n2o-diff-from-agage-{n2o_agage_close_start}-on",
@@ -4196,7 +4196,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             n2o_agage_close_start,
             bundle_dir=bundle_dir,
         ),
-        f"max abs difference from AGAGE's global-, annual-mean "
+        f"max abs difference from AGAGE's global annual mean "
         f"from {n2o_agage_close_start} onwards",
     )
     add(
@@ -4206,7 +4206,7 @@ def get_value_checks(  # noqa: PLR0912, PLR0915
             bundle_dir=bundle_dir,
         ),
         "largest approx. radiative effect of the max abs difference "
-        "from AGAGE's global-, annual-mean, over the species by species gases",
+        "from AGAGE's global annual mean, over the species by species gases",
     )
 
     return tuple(res)

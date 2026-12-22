@@ -53,7 +53,7 @@ be broken down as follows:
         Our concentrations are intended to be representative of real atmospheric conditions.
         This is not straightforward in practice.
         Pollution events, i.e. measurements influenced by nearby sources, do happen,
-        but they should not have an outsized effect on the monthly- and spatial-means that we provide.
+        but they should not have an outsized effect on the monthly and spatial means that we provide.
         Where data providers produce monthly aggregations,
         we trust them to consider pollution events
         and to make subjective choices, such as which measurements are appropriate to include in such an aggregation.
@@ -137,7 +137,7 @@ be broken down as follows:
 
         The key to this decomposition is that the latitudinal gradient term
         has a spatial (area-weighted) mean of zero
-        and that the seasonality term has an annual-mean of zero
+        and that the seasonality term has an annual mean of zero
         so that they can be added to the global annual mean term (see Step 6)
         without affecting the corresponding global annual mean values.
     }
@@ -238,7 +238,7 @@ Full references for the generation of each gas are given in Appendix~\ref{app:in
                 (rather than ice core and firn air data alone).
                 % value-check: {"tag": "co2-seasonality-change-regression-start-year", "unit": "yr", "lower": 1850, "upper": 1850}
                 We extend the seasonality change PC back to 1850
-                using a composite of global annual mean CO_2 concentrations and global-mean surface air temperature following \citet{meinshausen_historical-ghgs_2017}.
+                using a composite of global annual mean CO_2 concentrations and global mean surface air temperature following \citet{meinshausen_historical-ghgs_2017}.
             }
             \item {
                 \textbf{Step 5: Prepare the components to be combined}
@@ -335,7 +335,7 @@ Full references for the generation of each gas are given in Appendix~\ref{app:in
         As in \citet{meinshausen_historical-ghgs_2017}, we assume zero seasonality
         and the same latitudinal gradient EOF as for C_4F_10
         (proportional to latitude once the area of each latitudinal band is taken into account, Sect.~\ref{sssec:methods-c4f10-like-pca}),
-        scaled to reproduce the CMIP6 hemispheric-means.
+        scaled to reproduce the CMIP6 hemispheric means.
     }
 \end{enumerate}
 
@@ -488,13 +488,13 @@ The first sub-step is to calculate the longitudinal (zonal) mean.
 
 \textbf{Global annual mean.}
 The second sub-step is to calculate the global annual mean (Fig.~\ref{fig:methods-n2o}d).
-We do this by first calculating an area-weighted mean, then the annual-mean.
+We do this by first calculating an area-weighted mean, then the annual mean.
 We weight each month equally for simplicity (weighting the months by their length makes a negligible difference).
 
 \textbf{Latitudinal gradient.}
 The third sub-step is to calculate our latitudinal gradient.
 We do this by first calculating the residuals at each latitude,
-i.e. the difference between the annual-mean of the longitudinal mean and the global annual mean.
+i.e. the difference between the annual mean of the longitudinal mean and the global annual mean.
 By construction, these residuals have an area-weighted mean of zero.
 % Because the global annual mean is the area-weighted mean of the longitudinal mean,
 % the residuals in each year have an area-weighted mean of zero.
@@ -537,11 +537,11 @@ The interpolation to monthly timesteps is necessary
 so that the residuals do not include step changes at each year boundary
 (i.e. transition from December of year $Y$ to January of year $Y + 1$).
 We then calculate the residuals by subtracting the monthly-interpolated
-annual-mean at each latitude from the longitudinal mean.
+annual mean at each latitude from the longitudinal mean.
 The seasonality is the average of these residuals over all available years
 and thus has dimensions (month, lat).
 Relative seasonality is seasonality divided by the average global annual mean over all available years.
-% % If we're asked why we do this and not average of seasonality dividied by global- annual-mean in each year, here is the answer.
+% % If we're asked why we do this and not average of seasonality dividied by global annual mean in each year, here is the answer.
 % This is a ratio of averages,
 % which is not the same as the average of each year's ratio
 % (i.e. each year's residuals divided by that year's global annual mean).
@@ -614,7 +614,7 @@ The seasonality term, $s(y, m, l)$ is the product of the relative seasonality an
 % (not the monthly interpolation though:
 % the seasonality already includes a monthly dimension
 % so using the monthly interpolation would lead to an absolute seasonality
-% which does not have an annual-mean of zero,
+% which does not have an annual mean of zero,
 % breaking the key requirement of the seasonality term).
 
 \textbf{Latitudinal gradient.}
@@ -778,7 +778,7 @@ extend the seasonality change PC back in time.
 
 Following \cite{meinshausen_historical-ghgs_2017},
 the PC is extended by performing a linear regression
-against a composite of global-mean surface air temperatures from HadCRUT5 \citep[version 5.0.2.0,][]{morice_hadcrut5_2021,met-office_hadcrut5-data_2025}
+against a composite of global mean surface air temperatures from HadCRUT5 \citep[version 5.0.2.0,][]{morice_hadcrut5_2021,met-office_hadcrut5-data_2025}
 and our (now extended) global annual mean CO_2 concentrations (Fig.~\ref{fig:methods-appendix-co2}e).
 The reason for choosing these two regressors is that warming and a CO_2-enriched atmosphere
 are the predominant drivers in the activity of the land carbon cycle,
@@ -1107,7 +1107,7 @@ we end up with an interpolated observation network dataset that runs from 1979 t
     Long poleward extension: whether we allow the observation network values to be extended
     to the poles over multiple latitudinal bands.
     Obs. network years: the interpolated observation network period.
-    Global-mean source: source from which the global annual mean is derived.
+    Global mean source: source from which the global annual mean is derived.
     Pre-industrial: year up to which the pre-industrial value applies
     (labelled as `departure year' because this is the earliest year
     in which concentrations are allowed to vary from the prescribed pre-industrial value),
@@ -1168,7 +1168,7 @@ from the SSP2-4.5 scenario (which includes the historical period) in the RCMIP v
 Using a scenario for the period from 2015 to 2023, rather than a historical based estimate,
 is acceptable because historical emissions have approximately followed SSP2-4.5 for these gases
 and the emissions estimates are only used to derive the dependence of the latitudinal gradient on emissions,
-rather than directly influencing the global-mean
+rather than directly influencing the global mean
 (with \citealp{meinshausen_historical-ghgs_2017} showing that the latitudinal gradient
 has only a relatively small effect on CMIP-style ESM simulations).
 Using this regression, we then extend the PC back to 1750,
@@ -1294,7 +1294,7 @@ Similarly, when combining the seasonality and the global annual mean
 % and the seasonality by a single factor in each year,
 % these reductions do not change the global annual mean
 % (the latitudinal gradient still has an area-weighted mean of zero
-% and the seasonality still has an annual-mean of zero),
+% and the seasonality still has an annual mean of zero),
 % only how it is distributed in space and time.
 % This is a crude fix.
 The need for this fix points to inconsistencies in our approach,
@@ -1495,9 +1495,9 @@ From this native grid output, we then derive four other output products:
 
 \begin{enumerate}
     \item hemispheric (spatial) monthly (temporal) grid
-    \item global-mean (spatial) monthly (temporal) grid
+    \item global mean (spatial) monthly (temporal) grid
     \item hemispheric (spatial) yearly (temporal) grid
-    \item global-mean (spatial) yearly (temporal) grid
+    \item global mean (spatial) yearly (temporal) grid
 \end{enumerate}
 
 These outputs are trivially derived by taking means in the relevant axes
@@ -1570,13 +1570,13 @@ We format the data according to the input4MIPs data reference syntax (DRS)
 (for full details, see \citet{input4mips-cvs_docs_2026} and the user guide, \citealp{nicholls_historical-user-guide_2026}).
 The key details for users are related to the frequency and grid label attributes.
 We provide data at two different frequencies:
-monthly-means (\texttt{frequency} attribute in the directory path, filename and file attributes set to `mon')
-and annual-means (`yr').
+monthly means (\texttt{frequency} attribute in the directory path, filename and file attributes set to `mon')
+and annual means (`yr').
 We provide data at three different spatial resolutions:
 % value-check: {"tag": "native-grid-lat-band-width", "unit": "degree", "lower": 15, "upper": 15}
 15\textdegree~latitudinal grid i.e. our native resolution (\texttt{grid\_label} attribute in the directory path, filename and file attributes set to `gnz'),
-hemispheric-means (`gr1z')
-and global-mean (`gm').
+hemispheric means (`gr1z')
+and global mean (`gm').
 
 % value-check: {"tag": "output-first-year", "unit": "yr", "lower": 1, "upper": 1}
 % value-check: {"tag": "output-last-year", "unit": "yr", "lower": 2022, "upper": 2022}
@@ -1598,11 +1598,11 @@ The dataset therefore extends one year beyond 2021, which is the last year of th
 We provide the following five combinations of these options:
 \begin{enumerate}
     % value-check: {"tag": "native-grid-lat-band-width", "unit": "degree", "lower": 15, "upper": 15}
-    \item mon-gnz: Our native dataset (monthly-means on our native 15\textdegree~latitudinal grid)
-    \item mon-gr1z: Monthly-mean hemispheric-means
-    \item mon-gm: Monthly-mean global-mean
-    \item yr-gr1z: Annual-mean hemispheric-means
-    \item yr-gm: Annual-mean global-mean
+    \item mon-gnz: Our native dataset (monthly means on our native 15\textdegree~latitudinal grid)
+    \item mon-gr1z: Monthly mean hemispheric means
+    \item mon-gm: Monthly mean global mean
+    \item yr-gr1z: Annual mean hemispheric means
+    \item yr-gm: Annual mean global mean
 \end{enumerate}
 
 Consistency across forcings dataset formatting is emerging,

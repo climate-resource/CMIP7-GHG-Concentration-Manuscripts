@@ -5,9 +5,9 @@ One figure per gas, the same for every gas, showing what we produced
 and how it compares to what else is out there:
 
 - our output at its native resolution
-- our monthly global- and hemispheric-means
-- our yearly global-mean
-- the difference between our yearly global-mean and CMIP6's
+- our monthly global and hemispheric means
+- our yearly global mean
+- the difference between our yearly global mean and CMIP6's
 
 The observation network (or, for gases without one, the inputs)
 is drawn behind everything else, faded, as context:
@@ -194,7 +194,7 @@ so they stand out from it even where they are the same colour.
 """
 
 COMPARISON_LINE_MARKER_SIZE = 3.5
-"""Size, in points, of the markers of global-mean datasets drawn with markers
+"""Size, in points, of the markers of global mean datasets drawn with markers
 
 E.g. AGAGE's records.
 At least twice the size of the dots of a dotted line of width [OTHER_LINE_WIDTH][],
@@ -204,20 +204,20 @@ so the individual values can be seen.
 CROWDED_SEGMENT_POINTS = 100
 """Number of points above which a piece of the time axis counts as crowded
 
-In crowded pieces, global-mean datasets drawn with markers get smaller markers,
+In crowded pieces, global mean datasets drawn with markers get smaller markers,
 otherwise they hide everything drawn underneath them.
 E.g. 20 years of monthly values (240 points) is crowded,
 three years of monthly values (36 points) or 23 years of annual values is not.
 """
 
 COMPARISON_LINE_MARKER_SIZE_CROWDED = 2.0
-"""Size, in points, of the markers of global-mean datasets in crowded pieces
+"""Size, in points, of the markers of global mean datasets in crowded pieces
 
 See [CROWDED_SEGMENT_POINTS][].
 """
 
 COMPARISON_LINE_MARKER_EDGE_WIDTH_CROWDED = 0.4
-"""Line width, in points, of the markers of global-mean datasets in crowded pieces
+"""Line width, in points, of the markers of global mean datasets in crowded pieces
 
 See [CROWDED_SEGMENT_POINTS][].
 """
@@ -235,18 +235,18 @@ ZORDERS = {
 }
 """Order to draw things in, back to front
 
-The global-mean comparisons (e.g. CMIP6) are drawn over our output:
+The global mean comparisons (e.g. CMIP6) are drawn over our output:
 they are thin dashed lines, so they can be seen on top of our thick ones,
 but our thick lines would hide them completely where the two agree.
-The global-mean comparisons drawn with markers (e.g. AGAGE) go behind everything else,
+The global mean comparisons drawn with markers (e.g. AGAGE) go behind everything else,
 including the observation network,
 otherwise their markers hide whatever is drawn underneath them.
 """
 
 TITLES = {
     "flying-carpet": "Native resolution",
-    "monthly": "Monthly spatial-means",
-    "yearly": "Global- annual-mean",
+    "monthly": "Monthly spatial means",
+    "yearly": "Global annual mean",
     "yearly-diff": f"Yearly {CMIP7_LABEL} - CMIP6",
 }
 """Title of each panel
@@ -344,9 +344,9 @@ ROWS = (
   The legend is too big to share its row with anything wider
   than the native resolution panel at the width the figure is printed at.
 - The monthly means.
-- The yearly global-mean.
-- The yearly global-mean's difference from CMIP6,
-  directly under the yearly global-mean and on the same time axis.
+- The yearly global mean.
+- The yearly global mean's difference from CMIP6,
+  directly under the yearly global mean and on the same time axis.
 """
 
 LAYOUT_SETTINGS = LayoutSettings(align_right=True)
@@ -405,7 +405,7 @@ def in_segment(
 
 def get_annual_mean_as_frame(da: xr.DataArray) -> pd.DataFrame:
     """
-    Get annual-mean data as a frame, placed at the middle of each year
+    Get annual mean data as a frame, placed at the middle of each year
 
     Parameters
     ----------
@@ -822,7 +822,7 @@ def plot_markers_in_segments(
     colour: str,
 ) -> matplotlib.lines.Line2D:
     """
-    Plot a global-mean dataset as markers on every piece of a broken time axis
+    Plot a global mean dataset as markers on every piece of a broken time axis
 
     Pieces with more than [CROWDED_SEGMENT_POINTS][] points get smaller markers
     (see [COMPARISON_LINE_MARKER_SIZE_CROWDED][]).
@@ -894,7 +894,7 @@ def plot_comparisons(
 
     Datasets with spatial information are drawn as large, outlined markers,
     coloured by latitude like the observation network behind them.
-    Global-mean datasets are drawn as lines.
+    Global mean datasets are drawn as lines.
     Both are drawn over the top of the observation network,
     so they stand out from it.
 
@@ -1036,7 +1036,7 @@ def plot_output_at_comparison_latitudes(
     """
     Plot our yearly output in the latitudinal bins the spatial comparisons fall in
 
-    A measurement at a site is not a global-mean,
+    A measurement at a site is not a global mean,
     so this is what it should be read against.
 
     Parameters
@@ -1317,12 +1317,12 @@ def plot_yearly(  # noqa: PLR0913
     output_at_comparison_latitudes: bool = SHOW_OUTPUT_AT_COMPARISON_LATITUDES,
 ) -> None:
     """
-    Plot our yearly global-mean against the comparison datasets
+    Plot our yearly global mean against the comparison datasets
 
     Parameters
     ----------
     gm_yearly
-        Our yearly global-mean
+        Our yearly global mean
 
     native_resolution
         Our output at its native resolution
@@ -1368,7 +1368,7 @@ def plot_yearly(  # noqa: PLR0913
         linewidth=CMIP7_LINE_WIDTH,
         zorder=ZORDERS["output"],
     )
-    legend.add(f"{CMIP7_LABEL} global-mean", handle, group="CMIP forcings")
+    legend.add(f"{CMIP7_LABEL} global mean", handle, group="CMIP forcings")
 
     foreground = [gm_pdf]
     foreground.extend(plot_comparisons(comparisons, axes, segments, units, legend))
@@ -1395,15 +1395,15 @@ def plot_monthly(  # noqa: PLR0913
     inputs_label: str = "Inputs",
 ) -> None:
     """
-    Plot our monthly global- and hemispheric-means against the comparison datasets
+    Plot our monthly global and hemispheric means against the comparison datasets
 
     Parameters
     ----------
     gm_monthly
-        Our monthly global-mean
+        Our monthly global mean
 
     hm_monthly
-        Our monthly hemispheric-means, with a `lat` dimension
+        Our monthly hemispheric means, with a `lat` dimension
         whose values are the regions' names
 
     axes
@@ -1464,7 +1464,7 @@ def plot_monthly(  # noqa: PLR0913
             zorder=ZORDERS["output"],
         )
         legend.add(
-            f"{CMIP7_LABEL} {'global-mean' if region == 'Global' else region.lower()}",
+            f"{CMIP7_LABEL} {'global mean' if region == 'Global' else region.lower()}",
             handle,
             group="CMIP forcings",
         )
@@ -1483,7 +1483,7 @@ def plot_difference_from_cmip6(
     segments: Sequence[tuple[float, float]],
 ) -> None:
     """
-    Plot the difference between our yearly global-mean and CMIP6's
+    Plot the difference between our yearly global mean and CMIP6's
 
     Parameters
     ----------
@@ -1491,10 +1491,10 @@ def plot_difference_from_cmip6(
         Gas of interest
 
     gm_yearly
-        Our yearly global-mean
+        Our yearly global mean
 
     cmip6_yearly
-        CMIP6's yearly global-mean
+        CMIP6's yearly global mean
 
     axes
         Axes of each piece of the time axis
@@ -1628,8 +1628,8 @@ def load_output(
     Returns
     -------
     :
-        Our native resolution output, yearly global-mean,
-        monthly global-mean and monthly hemispheric-means
+        Our native resolution output, yearly global mean,
+        monthly global mean and monthly hemispheric means
         (the latter with the regions' names as its `lat` values)
     """
     gas_dir = bundle_dir / "data" / "interim" / gas
@@ -1683,13 +1683,13 @@ def generate_results_figure(  # noqa: PLR0913
         Directory which holds the original run's bundle
 
     yearly_comparisons
-        Datasets to compare our yearly global-mean against
+        Datasets to compare our yearly global mean against
 
     monthly_comparisons
-        Datasets to compare our monthly spatial-means against
+        Datasets to compare our monthly spatial means against
 
     cmip6_yearly
-        CMIP6's yearly global-mean, which the difference panel is taken against
+        CMIP6's yearly global mean, which the difference panel is taken against
 
     obs_network
         Observation network data, drawn as context
@@ -1816,7 +1816,7 @@ def get_comparisons(
     :
         Datasets to compare the yearly output against,
         datasets to compare the monthly output against,
-        and CMIP6's yearly global-mean
+        and CMIP6's yearly global mean
     """
     (cmip6_yearly,) = get_cmip6_comparisons(gas, "yr")
     cmip6_monthly = get_cmip6_comparisons(
@@ -1838,7 +1838,7 @@ def get_comparisons(
         monthly_other.extend(get_agage_comparisons(gas, "mon"))
 
     if gas in IGCC_COLUMNS:
-        # Annual-means only, so not in the monthly panel
+        # Annual means only, so not in the monthly panel
         yearly_other.append(get_igcc_comparison(gas))
 
     if gas == "ch4":

@@ -3,7 +3,7 @@ Generation of the tex inputs which summarise the gases processed like CFC-12
 
 These gases all follow the same method,
 but each takes its own inputs and choices
-(which networks observe it, where its global-mean comes from,
+(which networks observe it, where its global mean comes from,
 its pre-industrial value etc.).
 Rather than write thirty-four sets of these into the text,
 we pull them out of the original run's bundle
@@ -284,7 +284,7 @@ def generate_cfc12_like_obs_network_sources_list(
 
 def get_global_mean_source_cell(gas: str, bundle_dir: Path) -> str:
     """
-    Get the table cell which says where a gas' global-mean comes from
+    Get the table cell which says where a gas' global mean comes from
 
     Parameters
     ----------
@@ -445,7 +445,7 @@ def generate_cfc12_like_per_gas_table(
             "Gas",
             "Long poleward",
             "Obs. network",
-            "Global-mean",
+            "Global mean",
             r"\multicolumn{3}{l}{Pre-industrial}",
         )
     )
