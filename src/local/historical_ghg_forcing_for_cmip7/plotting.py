@@ -534,6 +534,46 @@ def label_name(ghg: str) -> str:
     return res
 
 
+def label_emissions_unit(unit: str) -> str:
+    """
+    Write an emissions unit for an axis label, with the gas name as the text writes it
+
+    The emissions data's units name the gas the way the data does
+    (e.g. "kt CH2Cl2/yr", "kt CFC11/yr"),
+    so the label would otherwise lack subscripts and hyphens
+    (e.g. "kt CH$_2$Cl$_2$/yr", "kt CFC-11/yr").
+
+    Parameters
+    ----------
+    unit
+        Unit, of the form `"<mass> <gas>/<time>"`
+
+    Returns
+    -------
+    :
+        `unit`, with the gas written out as in [GHG_LABELS][]
+
+    Raises
+    ------
+    ValueError
+        `unit` isn't of the form `"<mass> <gas>/<time>"`,
+        or the gas isn't in [GHG_LABELS][]
+    """
+    try:
+        mass, rest = unit.split(" ", 1)
+        gas, time = rest.split("/")
+    except ValueError as exc:
+        msg = f"Expected a unit like 'kt CFC11/yr', received {unit=}"
+        raise ValueError(msg) from exc
+
+    gas_key = gas.strip().lower()
+    if gas_key not in GHG_LABELS:
+        msg = f"No label for the gas in {unit=} ({gas_key=})"
+        raise ValueError(msg)
+
+    return f"{mass} {GHG_LABELS[gas_key]}/{time.strip()}"
+
+
 def get_only_data_variable(ds: xr.Dataset) -> xr.DataArray:
     """
     Get only data variable in a dataset
@@ -1742,10 +1782,15 @@ def plot_coverage_and_interpolated(
     interpolated: xr.Dataset,
     year_month: tuple[int, int],
     ax: matplotlib.axes.Axes,
+    colour_bar_ax: matplotlib.axes.Axes | None = None,
     # return type hint is wrong
 ) -> None:
     """
     Plot the interpolated values and the coverage of input data
+
+    If `colour_bar_ax` is given, a colour bar for the interpolated values
+    is drawn in it, labelled with their units
+    (Luke Western couldn't tell what the colours showed without one).
     """
     ax.coastlines(linewidth=0.4, color="0.3", zorder=2.0)
     ax.set_global()
@@ -1803,6 +1848,14 @@ def plot_coverage_and_interpolated(
     ax.tick_params(labelsize="small")
     # Same as the locations map, so all the maps are the same shape
     ax.set_ylim(LAT_AXIS_LIMITS)
+
+    if colour_bar_ax is not None:
+        add_colour_bar(
+            ax.figure,
+            mesh,
+            cax=colour_bar_ax,
+            label=f"[{interpolated_ym_da.attrs['units']}]",
+        )
 
     return mesh
 
@@ -2860,12 +2913,19 @@ def plot_pc_timeseries_regression(  # noqa: PLR0913
     regression_info: dict[str, tuple[float, str]],
     ax: matplotlib.axes.Axes,
     x_unit: str,
+    x_unit_label: str | None = None,
     pcs_key: str = "principal-components",
     eof: int = 0,
     ur=openscm_units.unit_registry,
 ) -> None:
     """
     Plot the regression between a PC and a timeseries
+
+    `x_unit` is the unit the timeseries is converted to,
+    so it must be a unit `ur` understands.
+    `x_unit_label` is how it is written in the axis label
+    (e.g. with the gas name formatted, see [label_emissions_unit][]).
+    If not given, `x_unit` is used as is.
     """
     pc_da = lat_grad_info[pcs_key].sel(eof=eof)
 
@@ -2912,7 +2972,10 @@ def plot_pc_timeseries_regression(  # noqa: PLR0913
     ax.set_xlim(xlim)
     ax.set_ylim(ylim)
 
-    ax.set_xlabel(f"{timeseries_name} [{x_unit}]", fontsize="small")
+    if x_unit_label is None:
+        x_unit_label = x_unit
+
+    ax.set_xlabel(f"{timeseries_name} [{x_unit_label}]", fontsize="small")
     # Units only, like the other panels: the panel's title says which PC it is,
     # and a longer label is taller than the panel it labels
     ax.set_ylabel(f"[{pc_units}]", fontsize="small")

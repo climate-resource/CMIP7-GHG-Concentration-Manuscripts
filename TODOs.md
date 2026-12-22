@@ -498,7 +498,7 @@ and from the TODOs left in the tex (line numbers as of that review, uncommitted 
 - [x] (Luke Western, Xin Lan) Figures 1 and 3 (NOAA vs AGAGE) are hard to read ("a smudge"). Consider showing the networks more clearly. Leave: not necessary for this paper
 - [x] (Andy Menking, ZN's own comments) Methods figures: at least two x-ticks on each side of split axes, -60/-30/30/60 y-ticks on panel f,
       EOF0/EOF1 -> PC0/PC1 in panel h, legend title capitalisation in panel f (`methods.tex:443-447`, figures are made outside this repo)
-- [ ] (Luke Western) Add colour bars to all panels like Fig A1a) and b) (Luke couldn't tell what the red/yellow showed)
+- [x] (Luke Western) Add colour bars to all panels like Fig A1a) and b) (Luke couldn't tell what the red/yellow showed)
 - [x] (Luke Western) Abstract: "such as those produced by IGCC" (Luke: this is the only dataset compared to; results also compare NOAA, UCI and ice cores, so either keep and ignore or name the others). Leave: text is fine
 - [ ] (Paul Krummel) The obs network years for two CFC-12-like gases (1990–2023 and 1994–2024) are later than the ALE/GAGE/AGAGE data, which goes back to 1978. Check which gases and why. Likely due to spatial coverage exclusions, check that first.
 - [x] (Martin Vollmer) Consider mentioning newly measured compounds (HCFC-132b, HCFC-133a, 1,2-dichloroethane) in the "which gases to include" discussion. No change: no need to mention these explicitly

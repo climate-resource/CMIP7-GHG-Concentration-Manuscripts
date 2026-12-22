@@ -171,7 +171,12 @@ APPENDIX_TITLES = {
 APPENDIX_ROWS = (
     Row(
         panels=tuple(
-            Panel(name, aspect=MAP_ASPECT, projection=ccrs.PlateCarree())
+            Panel(
+                name,
+                aspect=MAP_ASPECT,
+                projection=ccrs.PlateCarree(),
+                colour_bar=True,
+            )
             for name in ("interpolated-most", "interpolated-least")
         ),
     ),
@@ -370,17 +375,12 @@ def generate_n2o_methods_figure(
         all_data_with_bins, interpolated_obs
     )
     for key in ["most", "least"]:
-        # No colour bar on these two: they are here to show where the input
-        # points are and how far the interpolation has to reach between them,
-        # which is a question about the shape of the field rather than about
-        # its values. A colour bar on a map is also the most expensive thing
-        # we can add, because a map's aspect ratio is fixed, so width taken
-        # from it costs it height too, and its whole row with it.
         plot_coverage_and_interpolated(
             input_data=all_data_with_bins,
             interpolated=interpolated_obs,
             year_month=most_least_coverage[key],
             ax=axes[f"interpolated-{key}"],
+            colour_bar_ax=axes[f"interpolated-{key}-colour-bar"],
         )
 
     global_mean_from_obs_network = xr.load_dataset(
