@@ -135,6 +135,85 @@ For all other gases whose source is M17, the pre-industrial value is zero
 because M17 assumes there are no natural sources, so M17 stays as the source.
 """
 
+GLOBAL_MEAN_SOURCE_NETWORKS_NOAA_AGAGE = r"NOAA \& AGAGE"
+"""How the table writes that a global mean is based on both NOAA and AGAGE data"""
+
+GLOBAL_MEAN_SOURCE_NETWORKS_AGAGE = "AGAGE"
+"""How the table writes that a global mean is based on AGAGE data only"""
+
+GLOBAL_MEAN_SOURCE_NETWORKS_FROM_LITERATURE = {
+    **{
+        gas: GLOBAL_MEAN_SOURCE_NETWORKS_AGAGE
+        for gas in (
+            # Trudinger et al. (2016)
+            "c2f6",
+            "c3f8",
+            "cf4",
+            # Daniel et al. (2022)
+            "cfc114",
+            # Adam et al. (2024)
+            "hfc23",
+            # Velders et al. (2022)
+            "hfc236fa",
+            "hfc245fa",
+            "hfc4310mee",
+        )
+    },
+    **{
+        gas: GLOBAL_MEAN_SOURCE_NETWORKS_NOAA_AGAGE
+        for gas in (
+            # Daniel et al. (2022)
+            "ccl4",
+            "cfc11",
+            "cfc113",
+            "cfc115",
+            "cfc12",
+            "ch3br",
+            "ch3ccl3",
+            "ch3cl",
+            "halon1211",
+            "halon1301",
+            "halon2402",
+            # Western et al. (2024)
+            "hcfc141b",
+            "hcfc142b",
+            "hcfc22",
+            # Velders et al. (2022)
+            "hfc125",
+            "hfc134a",
+            "hfc143a",
+            "hfc152a",
+            "hfc227ea",
+            "hfc32",
+            "hfc365mfc",
+        )
+    },
+}
+"""Networks whose data underlie each global mean we take from the literature
+
+From Steve Montzka's and Jens Mühle's suggestions on the co-author draft
+(Google doc, 2026-11), so that the literature sources aren't read
+as data sources independent of NOAA and AGAGE.
+Their suggestion for CFC-12 was missing, it is the same as for the other
+gases whose global mean is from Daniel et al. (2022) and NOAA and AGAGE both measure.
+For the gases whose global mean comes from our own observation network,
+the networks come from the data instead, see [get_global_mean_source_networks][].
+"""
+
+LONG_POLEWARD_EXTENSION_MARKER = r"\textsuperscript{*}"
+"""Marker on the names of the gases for which we allow long poleward extension
+
+A marker rather than a column, because the table is too wide for another column
+(the caption explains the marker).
+"""
+
+GLOBAL_MEAN_SOURCE_SEPARATOR = "; "
+"""Separator between the networks and the source in the global mean source cells
+
+A semicolon (rather than a comma) makes clear
+that the cell holds two kinds of information.
+"""
+
 PRE_INDUSTRIAL_UNIT = "ppt"
 """Unit the pre-industrial values are given in
 
@@ -287,6 +366,54 @@ def generate_cfc12_like_obs_network_sources_list(
     return outfile
 
 
+def get_global_mean_source_networks(gas: str, bundle_dir: Path) -> str:
+    """
+    Get the networks whose data underlie a gas' global mean
+
+    Parameters
+    ----------
+    gas
+        Gas of interest
+
+    bundle_dir
+        Directory which holds the original run's bundle
+
+    Returns
+    -------
+    :
+        The networks, as the table writes them
+
+    Raises
+    ------
+    AssertionError
+        `gas`' global mean is from the literature,
+        but it isn't in [`GLOBAL_MEAN_SOURCE_NETWORKS_FROM_LITERATURE`][],
+        or it is from our observation network, but it is in there
+        (in which case it's not clear which networks to write)
+    """
+    from_literature = get_global_mean_supplement(gas, bundle_dir) is not None
+    if from_literature != (gas in GLOBAL_MEAN_SOURCE_NETWORKS_FROM_LITERATURE):
+        msg = (
+            f"{gas=}'s global mean is {'' if from_literature else 'not '}"
+            "from the literature, "
+            "which doesn't match GLOBAL_MEAN_SOURCE_NETWORKS_FROM_LITERATURE"
+        )
+        raise AssertionError(msg)
+
+    if from_literature:
+        return GLOBAL_MEAN_SOURCE_NETWORKS_FROM_LITERATURE[gas]
+
+    networks = set(get_cfc12_like_all_data_with_bins(gas, bundle_dir)["network"])
+    if networks == {"NOAA", "AGAGE"}:
+        return GLOBAL_MEAN_SOURCE_NETWORKS_NOAA_AGAGE
+
+    if networks == {"AGAGE"}:
+        return GLOBAL_MEAN_SOURCE_NETWORKS_AGAGE
+
+    msg = f"Not sure how to write {gas=}'s networks ({networks})"
+    raise NotImplementedError(msg)
+
+
 def get_global_mean_source_cell(gas: str, bundle_dir: Path) -> str:
     """
     Get the table cell which says where a gas' global mean comes from
@@ -304,12 +431,16 @@ def get_global_mean_source_cell(gas: str, bundle_dir: Path) -> str:
     :
         Table cell
     """
+    networks = get_global_mean_source_networks(gas, bundle_dir)
+
     global_mean_supplement = get_global_mean_supplement(gas, bundle_dir)
     if global_mean_supplement is None:
-        return "Obs. network"
+        return f"{networks}{GLOBAL_MEAN_SOURCE_SEPARATOR}our processing"
 
     label, supplement = global_mean_supplement
-    citation = f"\\citet{{{SOURCE_BIBKEYS[label]}}}"
+    citation = (
+        f"{networks}{GLOBAL_MEAN_SOURCE_SEPARATOR}\\citet{{{SOURCE_BIBKEYS[label]}}}"
+    )
 
     global_mean_extended = xr.load_dataset(
         interim_dir(gas, bundle_dir) / f"{gas}_global-annual-mean_allyears.nc"
@@ -387,9 +518,9 @@ def get_per_gas_row(gas: str, bundle_dir: Path) -> str:
     )
 
     step_config = get_step_config(gas, bundle_dir)
-    long_poleward_extension = (
-        "Yes" if step_config["allow_long_poleward_extension"] else "No"
-    )
+    gas_name = MANUSCRIPT_GAS_NAMES[gas]
+    if step_config["allow_long_poleward_extension"]:
+        gas_name = f"{gas_name}{LONG_POLEWARD_EXTENSION_MARKER}"
 
     pre_industrial = step_config["pre_industrial"]
     pre_industrial_value, pre_industrial_unit = pre_industrial["value"]
@@ -401,8 +532,7 @@ def get_per_gas_row(gas: str, bundle_dir: Path) -> str:
         raise AssertionError(msg)
 
     cells = (
-        MANUSCRIPT_GAS_NAMES[gas],
-        long_poleward_extension,
+        gas_name,
         obs_network_years,
         get_global_mean_source_cell(gas, bundle_dir),
         str(pre_industrial["year"]),
@@ -448,7 +578,6 @@ def generate_cfc12_like_per_gas_table(
     header = " & ".join(
         (
             "Gas",
-            "Long poleward",
             "Obs. network",
             "Global mean",
             r"\multicolumn{3}{l}{Pre-industrial}",
@@ -457,10 +586,9 @@ def generate_cfc12_like_per_gas_table(
     sub_header = " & ".join(
         (
             "",
-            "extension",
             "years",
             "source",
-            "Departure year",
+            "departure year",
             f"value [{PRE_INDUSTRIAL_UNIT}]",
             "source",
         )
@@ -469,7 +597,12 @@ def generate_cfc12_like_per_gas_table(
     # Only the tabular, the caption, footnotes etc. are in the manuscript's text
     res = "\n".join(
         [
-            r"\begin{tabular}{lcclcrl}",
+            # Narrower than the default column padding (6pt),
+            # otherwise the table is too wide for the page.
+            # The table is inlined into a table environment,
+            # so this doesn't affect any other table.
+            r"\setlength{\tabcolsep}{4pt}",
+            r"\begin{tabular}{lclcrl}",
             r"\tophline",
             f"{header} \\\\",
             f"{sub_header} \\\\",

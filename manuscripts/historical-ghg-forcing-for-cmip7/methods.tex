@@ -1103,10 +1103,12 @@ we end up with an interpolated observation network dataset that runs from 1979 t
 \caption{
     Per-gas inputs and choices for the gases processed like CFC-12
     (Sect.~\ref{ssec:methods-cfc12-like}).
-    Long poleward extension: whether we allow the observation network values to be extended
-    to the poles over multiple latitudinal bands.
+    Gases marked with an asterisk (*) are gases for which we allow the observation network values to be extended
+    to the poles over multiple latitudinal bands (Sect.~\ref{sssec:methods-cfc12-like-bin-and-interpolate}).
     Obs. network years: the interpolated observation network period.
-    Global mean source: source from which the global annual mean is derived.
+    Global mean source: the observation networks whose data the global annual mean is based on
+    and, after the semicolon, either `our processing' (when the global annual mean is calculated from the interpolated observation network values)
+    or the study whose global annual mean we use.
     Pre-industrial: year up to which the pre-industrial value applies
     (labelled as `departure year' because this is the earliest year
     in which concentrations are allowed to vary from the prescribed pre-industrial value),
@@ -1120,7 +1122,6 @@ we end up with an interpolated observation network dataset that runs from 1979 t
 % ZNTODO: check with the editor whether they want this long table as is
 % or for us to split it over multiple pages.
 \footnotesize
-% TODO: mention NOAA or AGAGE etc. as sources of data in addition to paper references so it's clear that the paper doesn't differ from the network (see open suggestions in google doc)
 % Drop M17 citations for zero pre-industrial values
 % If possible, cite ozone assessment with lead author names i.e. both Daniel and Riemann (don't try too hard if latex won't behave)
 @cfc12-like-per-gas-table@
